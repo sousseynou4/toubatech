@@ -1,17 +1,21 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Mail, Phone, Calendar, Sparkles, MapPin, FileText } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, Calendar, MapPin, FileText } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { StatusSelect } from '@/components/admin/StatusSelect';
 import { NotesEditor } from '@/components/admin/NotesEditor';
 import { StatusBadge } from '@/components/admin/StatusBadge';
+import { AiReportCard } from '@/components/admin/AiReportCard';
+import { CustomerMessageComposer } from '@/components/admin/CustomerMessageComposer';
 import { getServerSupabase } from '@/lib/supabase';
+import { isAiReport } from '@/lib/ai-diagnostic';
 import {
   DEVICE_LABELS,
   PROBLEM_LABELS,
   INCIDENT_LABELS,
   PICKUP_LABELS,
   TIME_LABELS,
+  STATUS_LABELS,
   type DiagnosticStatus,
 } from '@/lib/labels';
 
@@ -59,6 +63,24 @@ async function getDiagnostic(reference: string): Promise<DiagnosticDetail | null
   return data as DiagnosticDetail;
 }
 
+interface SentMessage {
+  id: string;
+  subject: string;
+  body: string;
+  status: string | null;
+  created_at: string;
+}
+
+/** null = table absente (migration-suivi.sql pas encore exécutée). */
+async function getMessages(diagnosticId: string): Promise<SentMessage[] | null> {
+  const { data, error } = await getServerSupabase()
+    .from('diagnostic_messages')
+    .select('id, subject, body, status, created_at')
+    .eq('diagnostic_id', diagnosticId)
+    .order('created_at', { ascending: false });
+  return error ? null : (data as SentMessage[]);
+}
+
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', {
     day: 'numeric',
@@ -87,6 +109,8 @@ export default async function DiagnosticDetailPage({
   if (!diagnostic) {
     notFound();
   }
+  const aiReport = isAiReport(diagnostic.ai_report) ? diagnostic.ai_report : null;
+  const messages = await getMessages(diagnostic.id);
 
   return (
     <>
@@ -167,44 +191,60 @@ export default async function DiagnosticDetailPage({
               )}
             </Card>
 
-            {/* AI report placeholder */}
-            <Card title="Rapport IA" eyebrowAccent>
-              {diagnostic.ai_report ? (
-                <pre className="overflow-x-auto rounded-lg bg-ink-700 p-4 text-xs text-bone">
+            <Card title="Agent IA — prix proposé et marche à suivre" eyebrowAccent>
+              <AiReportCard
+                diagnosticId={diagnostic.id}
+                report={aiReport}
+                processedAt={diagnostic.ai_processed_at}
+              />
+              {diagnostic.ai_report && !aiReport && (
+                <pre className="mt-4 overflow-x-auto rounded-lg bg-ink-700 p-4 text-xs text-bone">
                   {JSON.stringify(diagnostic.ai_report, null, 2)}
                 </pre>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-emerald/30 bg-emerald/5 p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-emerald/10">
-                      <Sparkles className="h-4 w-4 text-emerald" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-ink">
-                        En attente d'analyse IA
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-500">
-                        L'agent IA générera automatiquement un rapport technique
-                        pré-rempli (pièces probables, complexité estimée, durée estimée)
-                        dès qu'il sera déployé. Le champ <code className="font-mono text-[11px] text-ink">ai_report</code>{' '}
-                        est prêt à recevoir ces données.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-              {diagnostic.estimated_cost_min !== null && diagnostic.estimated_cost_max !== null && (
-                <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-ink/5 px-3 py-2">
-                  <span className="font-mono text-[10px] tracking-wider text-ink-400 uppercase">
-                    Estimation
-                  </span>
-                  <span className="text-sm font-medium text-ink">
-                    {(diagnostic.estimated_cost_min / 100).toFixed(2)} € –{' '}
-                    {(diagnostic.estimated_cost_max / 100).toFixed(2)} €
-                  </span>
-                </div>
               )}
             </Card>
+
+            <section id="message" className="scroll-mt-24">
+              <Card title="Message au client" eyebrowAccent>
+                <CustomerMessageComposer
+                  diagnosticId={diagnostic.id}
+                  reference={diagnostic.reference}
+                  device={`${diagnostic.brand} ${diagnostic.model}`}
+                  email={diagnostic.email}
+                  currentStatus={diagnostic.status}
+                  aiDraft={aiReport?.customer_message ?? null}
+                />
+                <div className="mt-8 border-t border-ink/8 pt-6">
+                  <p className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">
+                    Messages envoyés
+                  </p>
+                  {messages === null ? (
+                    <p className="mt-3 text-xs text-ink-400">
+                      Historique pas encore activé : exécutez supabase/migration-suivi.sql dans Supabase › SQL Editor.
+                    </p>
+                  ) : messages.length === 0 ? (
+                    <p className="mt-3 text-xs text-ink-400">Aucun message envoyé depuis l&apos;admin.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-2">
+                      {messages.map((m) => (
+                        <li key={m.id}>
+                          <details className="rounded-xl bg-mist/40 px-4 py-3">
+                            <summary className="cursor-pointer text-sm text-ink">
+                              <span className="font-medium">{m.subject}</span>
+                              <span className="ml-2 text-xs text-ink-400">
+                                {formatDateTime(m.created_at)}
+                                {m.status ? ` · ${STATUS_LABELS[m.status as DiagnosticStatus] ?? m.status}` : ''}
+                              </span>
+                            </summary>
+                            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-600">{m.body}</p>
+                          </details>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </Card>
+            </section>
 
             {/* Technician notes — editable */}
             <Card title="Espace technicien" eyebrowAccent>
@@ -270,11 +310,11 @@ export default async function DiagnosticDetailPage({
                   Créer la facture
                 </Link>
                 <a
-                  href={`mailto:${diagnostic.email}?subject=Votre%20diagnostic%20${diagnostic.reference}`}
+                  href="#message"
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-ink/10 px-3 py-2 text-xs text-ink-600 transition-colors hover:border-ink/25 hover:text-ink"
                 >
                   <Mail className="h-3 w-3" />
-                  Répondre par email
+                  Écrire au client
                 </a>
                 <a
                   href={`tel:${diagnostic.phone.replace(/\s/g, '')}`}

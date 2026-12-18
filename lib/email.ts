@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import { render } from '@react-email/render';
 import DiagnosticConfirmationEmail from '@/components/emails/DiagnosticConfirmation';
 import TeamNotificationEmail from '@/components/emails/TeamNotification';
+import CustomerMessageEmail, { type CustomerMessageEmailProps } from '@/components/emails/CustomerMessage';
 import type { DiagnosticPayload } from './validation';
 
 function getResend() {
@@ -157,4 +158,30 @@ export async function sendDiagnosticEmails({
   }
 
   return { customerEmailId, teamEmailId, errors };
+}
+
+/**
+ * Message de suivi écrit depuis l'admin, envoyé au client aux couleurs du site.
+ * Renvoie l'id Resend ; lève une erreur si l'email n'est pas parti.
+ */
+export async function sendCustomerMessage(
+  to: string,
+  subject: string,
+  props: CustomerMessageEmailProps
+): Promise<string | null> {
+  const email = CustomerMessageEmail(props);
+  const result = await getResend().emails.send({
+    from: `TOUBA TECH <${FROM}>`,
+    to,
+    subject,
+    html: await render(email),
+    text: await render(email, { plainText: true }),
+    reply_to: TEAM_EMAIL || undefined,
+    tags: [
+      { name: 'category', value: 'customer_message' },
+      { name: 'reference', value: props.reference },
+    ],
+  });
+  if (result.error) throw new Error(result.error.message);
+  return result.data?.id ?? null;
 }
