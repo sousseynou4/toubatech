@@ -11,15 +11,15 @@ import {
   CircuitBoard,
   Droplets,
   HardDrive,
-  CreditCard,
+  FileText,
   Truck,
   Check,
 } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { BUSINESS, SITE_URL } from '@/lib/site';
 import { FAQAccordion } from './FAQAccordion';
-import { SERVICES, PRICING, PROCESS_STEPS, FAQ, type RepairService } from './data';
+import { SERVICES, PRICING, OFFER, PROCESS_STEPS, FAQ, type RepairService } from './data';
 
 export const metadata: Metadata = {
   title: 'Réparation smartphone, tablette & ordinateur à Lorient — Morbihan',
@@ -106,11 +106,9 @@ function Hero() {
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <a href={`tel:${BUSINESS.telephone}`}>
-                <Button size="lg" variant="secondary" className="w-full sm:w-auto">
-                  <Phone className="h-3.5 w-3.5" />
-                  Nous appeler
-                </Button>
+              <a href={`tel:${BUSINESS.telephone}`} className={buttonClass('secondary', 'lg')}>
+                <Phone className="h-3.5 w-3.5" />
+                Nous appeler
               </a>
             </div>
           </div>
@@ -161,7 +159,7 @@ function TrustStrip() {
   const items = [
     { icon: ShieldCheck, title: '12 mois', subtitle: 'Garantie totale' },
     { icon: Clock, title: '< 24h', subtitle: 'Diagnostic' },
-    { icon: CreditCard, title: 'Paiement', subtitle: 'En 3 ou 4 fois sans frais' },
+    { icon: FileText, title: 'Devis gratuit', subtitle: 'Avant toute réparation' },
     { icon: MapPin, title: 'Morbihan', subtitle: 'Service de proximité' },
   ];
   return (
@@ -313,7 +311,7 @@ function Process() {
 /* ─────────────────────────────────  PRICING  ───────────────────────────────── */
 function Pricing() {
   return (
-    <Section>
+    <Section id="tarifs">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <Eyebrow>Grille indicative</Eyebrow>
@@ -338,6 +336,10 @@ function Pricing() {
           <PriceCard key={catalog.brand} catalog={catalog} />
         ))}
       </div>
+
+      <p className="mt-6 rounded-2xl border border-emerald/25 bg-emerald/5 px-6 py-5 text-[15px] leading-relaxed text-ink-600">
+        <strong className="font-medium text-emerald-600">{OFFER.label}.</strong> {OFFER.terms}
+      </p>
 
       <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-400">
         Tarifs donnés à titre indicatif et susceptibles d'évoluer selon le modèle précis et
@@ -364,11 +366,16 @@ function PriceCard({ catalog }: { catalog: typeof PRICING[number] }) {
           >
             <div className="min-w-0">
               <p className="text-[15px] text-ink">{item.service}</p>
-              {item.note && <p className="mt-0.5 text-[11px] text-ink-400">{item.note}</p>}
+              {item.note && (
+                <p className="mt-0.5 text-[11px] text-ink-400">
+                  {/* Espaces insécables : un prix ne se coupe pas en fin de ligne. */}
+                  {item.note.replaceAll(' : ', '\u00a0:\u00a0').replaceAll(' €', '\u00a0€')}
+                </p>
+              )}
             </div>
-            <p className="flex items-baseline gap-1 font-mono text-[15px] font-medium tracking-tight text-ink whitespace-nowrap">
+            <p className="flex items-baseline gap-1 text-[15px] font-medium tracking-tight text-ink whitespace-nowrap">
               <span className="text-[10px] tracking-normal text-ink-400 uppercase">dès</span>
-              {item.price}€
+              {item.price}&nbsp;€
             </p>
           </li>
         ))}
@@ -515,8 +522,8 @@ function FinalCTA() {
             <span className="text-emerald">On s'occupe du reste.</span>
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-ink-500">
-            Formulaire intelligent en 2 minutes. Notre équipe à Lorient analyse votre demande et
-            vous transmet un pré-diagnostic et un devis sous 24h ouvrées. Sans engagement.
+            Deux étapes suffisent. Notre équipe à Lorient analyse votre demande et vous transmet un
+            pré-diagnostic et un devis sous 24h ouvrées. Sans engagement.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/diagnostic">

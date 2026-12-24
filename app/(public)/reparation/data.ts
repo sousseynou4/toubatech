@@ -52,17 +52,16 @@ export const SERVICES: RepairService[] = [
   },
   {
     slug: 'desoxydation',
-    title: 'Désoxydation en salle blanche',
+    title: 'Désoxydation',
     level: 'Avancé',
     shortDescription:
       "Votre appareil a pris l'eau ? Plus chaque heure passe, plus la corrosion gagne du terrain.",
     longDescription:
-      "Démontage complet, nettoyage des cartes mères en bain ultrasons avec solvants de qualité électronique, séchage contrôlé, remplacement des composants oxydés. Intervention dans un environnement filtré pour éviter toute contamination supplémentaire.",
+      "Démontage complet, nettoyage des cartes mères en bain ultrasons avec solvants de qualité électronique, séchage contrôlé, remplacement des composants oxydés.",
     features: [
       'Bain ultrasons 40 kHz spécialisé électronique',
       'Solvants non conducteurs grade laboratoire',
       'Diagnostic post-désoxydation systématique',
-      'Taux de réussite : 85 % sur intervention dans les 48h',
     ],
     averageDuration: '48 — 96h',
   },
@@ -99,15 +98,18 @@ export interface PriceCatalog {
 /**
  * Indicative prices — always "à partir de".
  * Final price always confirmed by diagnostic.
+ *
+ * Écrans, batteries et connecteur alignés sur le marché relevé le 24/12/2026
+ * (SLM Mobiles à Vannes, WeFix, Samsung ; prix TTC avant bonus réparation).
  */
 export const PRICING: PriceCatalog[] = [
   {
     brand: 'Apple iPhone',
     popular: 'Du SE au 15 Pro Max',
     items: [
-      { service: 'Remplacement écran', price: 79, note: 'Selon modèle' },
-      { service: 'Remplacement batterie', price: 49 },
-      { service: 'Connecteur de charge', price: 59 },
+      { service: 'Remplacement écran', price: 79, note: 'XR, 11 : 79 € · 12 : 119 € · 13 : 129 € · 14 : 139 €' },
+      { service: 'Remplacement batterie', price: 69, note: 'XR, 11 : 69 € · 12, 13 : 79 € · 14, 15 : 89 €' },
+      { service: 'Connecteur de charge', price: 69, note: 'XR, 11 : 69 € · 12, 13, 14 : 99 €' },
       { service: 'Désoxydation', price: 89 },
       { service: 'Micro-soudure', price: 120, note: 'Devis personnalisé' },
     ],
@@ -116,14 +118,23 @@ export const PRICING: PriceCatalog[] = [
     brand: 'Samsung Galaxy',
     popular: 'Série S, A, Note, Z Flip / Fold',
     items: [
-      { service: 'Remplacement écran AMOLED', price: 99, note: 'Selon modèle' },
-      { service: 'Remplacement batterie', price: 49 },
+      { service: 'Remplacement écran', price: 109, note: 'A16 : 109 € · A15 : 114 € · A14 : 124 € · A54 : 144 € · S22 : 214 €' },
+      { service: 'Remplacement batterie', price: 79, note: 'Selon modèle' },
       { service: 'Vitre arrière', price: 45 },
       { service: 'Désoxydation', price: 89 },
       { service: 'Micro-soudure', price: 130, note: 'Devis personnalisé' },
     ],
   },
 ];
+
+/**
+ * Offre sous condition : permise sans prix barré (art. L.112-1-1 du Code de la consommation).
+ * Un « −20 % » sur tout devrait se calculer sur notre prix le plus bas des 30 derniers jours.
+ */
+export const OFFER = {
+  label: '−20 % sur la 2e réparation',
+  terms: 'Autre panne ou autre appareil, le même jour. La remise porte sur la moins chère des deux.',
+};
 
 export interface ProcessStep {
   number: string;
@@ -192,6 +203,6 @@ export const FAQ: FAQItem[] = [
   {
     question: 'Pourquoi choisir un réparateur local plutôt que la marque ?',
     answer:
-      "Réparer localement, c'est soutenir l'économie de proximité bretonne, réduire l'empreinte carbone de votre appareil, et bénéficier d'un interlocuteur direct à Lorient. Nos tarifs sont en moyenne 30 à 50 % inférieurs aux services constructeur, pour une qualité équivalente.",
+      "Réparer localement, c'est soutenir l'économie de proximité bretonne, réduire l'empreinte carbone de votre appareil, et bénéficier d'un interlocuteur direct à Lorient. Nos prix sont affichés sur cette page et confirmés par un devis gratuit avant toute réparation.",
   },
 ];

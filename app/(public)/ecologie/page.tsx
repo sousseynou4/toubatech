@@ -6,7 +6,6 @@ import {
   Recycle,
   Scale,
   Award,
-  TrendingDown,
   Users,
   MapPin,
   Cpu,
@@ -16,7 +15,7 @@ import { Section, Eyebrow } from '@/components/ui/Section';
 export const metadata: Metadata = {
   title: 'Engagement écologique — Loi AGEC, QualiRépar à Lorient',
   description:
-    "TOUBA TECH s'engage pour une tech durable en Bretagne : conformité à la Loi AGEC, démarche de labellisation QualiRépar, impact CO₂ mesuré. Réparation et reconditionné à Lorient, Morbihan et toute la Bretagne.",
+    "TOUBA TECH s'engage pour une tech durable en Bretagne : conformité à la Loi AGEC, démarche de labellisation QualiRépar. Réparation et reconditionné à Lorient, Morbihan et toute la Bretagne.",
   alternates: { canonical: '/ecologie' },
   openGraph: {
     title: 'Engagement écologique — TOUBA TECH',
@@ -30,7 +29,6 @@ export default function EcologiePage() {
   return (
     <>
       <Hero />
-      <ImpactMetrics />
       <LoiAGEC />
       <QualiRepar />
       <CircularEconomy />
@@ -75,75 +73,6 @@ function Hero() {
         </div>
       </div>
     </section>
-  );
-}
-
-/* ─────────────────────────────────  IMPACT METRICS  ───────────────────────────────── */
-function ImpactMetrics() {
-  const metrics = [
-    {
-      icon: Recycle,
-      value: '2 500+',
-      label: 'Appareils sauvés',
-      sublabel: 'depuis notre lancement',
-    },
-    {
-      icon: TrendingDown,
-      value: '200 t',
-      label: 'CO₂ évités',
-      sublabel: 'équivalent à 1 000 vols Paris–New York',
-    },
-    {
-      icon: Cpu,
-      value: '> 70',
-      label: 'Matériaux préservés',
-      sublabel: 'par appareil réparé ou reconditionné',
-    },
-    {
-      icon: Users,
-      value: '4 900',
-      label: 'Clients accompagnés',
-      sublabel: 'en Bretagne sud',
-    },
-  ];
-
-  return (
-    <Section className="bg-ink text-bone">
-      <div className="max-w-3xl">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-emerald uppercase">
-          <span className="h-px w-6 bg-emerald" aria-hidden="true" />
-          Notre impact mesuré
-        </span>
-        <h2 className="mt-6 text-hero text-bone">
-          Des chiffres,
-          <br />
-          <span className="text-emerald">pas des promesses.</span>
-        </h2>
-        <p className="mt-6 text-[16px] leading-relaxed text-bone/70">
-          Nous mesurons chaque mois notre contribution réelle à l'économie circulaire,
-          appareil par appareil. Les chiffres ci-dessous sont des estimations conservatrices
-          basées sur les données ADEME et la méthodologie du Code de l'environnement.
-        </p>
-      </div>
-
-      <div className="mt-16 grid gap-px overflow-hidden rounded-3xl bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map((metric) => (
-          <div key={metric.label} className="bg-ink p-7 md:p-8">
-            <metric.icon className="h-5 w-5 text-emerald" strokeWidth={1.6} />
-            <p className="mt-6 text-3xl font-medium tracking-tight text-bone md:text-4xl">
-              {metric.value}
-            </p>
-            <p className="mt-3 text-[14px] font-medium text-bone">{metric.label}</p>
-            <p className="mt-1 text-xs text-bone/60">{metric.sublabel}</p>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-10 text-xs text-bone/50">
-        Estimations basées sur les facteurs d'émission ADEME (Base Carbone®) appliqués aux
-        appareils que nous avons traités. Méthodologie disponible sur demande.
-      </p>
-    </Section>
   );
 }
 

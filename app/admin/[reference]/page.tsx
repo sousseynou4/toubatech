@@ -9,6 +9,7 @@ import { AiReportCard } from '@/components/admin/AiReportCard';
 import { CustomerMessageComposer } from '@/components/admin/CustomerMessageComposer';
 import { getServerSupabase } from '@/lib/supabase';
 import { isAiReport } from '@/lib/ai-diagnostic';
+import { originLabel } from '@/lib/origin';
 import {
   DEVICE_LABELS,
   PROBLEM_LABELS,
@@ -204,7 +205,7 @@ export default async function DiagnosticDetailPage({
               )}
             </Card>
 
-            <section id="message" className="scroll-mt-24">
+            <section id="message">
               <Card title="Message au client" eyebrowAccent>
                 <CustomerMessageComposer
                   diagnosticId={diagnostic.id}
@@ -289,7 +290,7 @@ export default async function DiagnosticDetailPage({
                   label="Mise à jour"
                   value={formatDateTime(diagnostic.updated_at)}
                 />
-                <MetaRow label="Source" value={diagnostic.source ?? '—'} mono />
+                <MetaRow label="Origine" value={originLabel(diagnostic.source)} mono />
                 {diagnostic.ip_address && (
                   <MetaRow label="IP" value={diagnostic.ip_address} mono />
                 )}

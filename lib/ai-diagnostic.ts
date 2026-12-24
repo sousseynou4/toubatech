@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { PRICING, SERVICES } from '@/app/(public)/reparation/data';
+import { OFFER, PRICING, SERVICES } from '@/app/(public)/reparation/data';
 import { DEVICE_LABELS, INCIDENT_LABELS, PICKUP_LABELS, PROBLEM_LABELS } from '@/lib/labels';
 
 /**
@@ -91,13 +91,14 @@ function priceGrid(): string {
     (c) => `${c.brand} (${c.popular}) :\n` + c.items.map((i) => `- ${i.service} : à partir de ${i.price} €${i.note ? ` (${i.note})` : ''}`).join('\n')
   ).join('\n\n');
   const durations = SERVICES.map((s) => `- ${s.title} : ${s.averageDuration}`).join('\n');
-  return `Grille publique du site (prix « à partir de », pièce et main-d'œuvre comprises) :\n${grid}\n\nDurées moyennes annoncées sur le site :\n${durations}`;
+  return `Grille publique du site (prix « à partir de », pièce et main-d'œuvre comprises) :\n${grid}\n\nOffre publique en cours : ${OFFER.label}. ${OFFER.terms}\n\nDurées moyennes annoncées sur le site :\n${durations}`;
 }
 
 const SYSTEM = `Tu assistes le gérant de TOUBA TECH, atelier de réparation de smartphones, tablettes et PC portables à Lorient (micro-entreprise, TVA non applicable : les prix annoncés sont les prix payés par le client). Pour chaque demande de diagnostic remplie en ligne par un client, tu prépares : un pré-diagnostic probable, une proposition de prix, la marche à suivre pour le technicien et un brouillon de réponse au client. Le gérant relit et corrige tout avant d'envoyer quoi que ce soit.
 
 Prix :
 - Ne propose jamais moins que le prix « à partir de » de la grille pour la même réparation sur la même gamme.
+- Si la demande comporte au moins deux réparations, applique l'offre publique et montre la remise sur sa propre ligne, en négatif. Aucune autre remise.
 - Quand des pièces de notre catalogue correspondent au modèle, pars de leur prix de vente et ajoute la main-d'œuvre ; dis-le dans « basis ».
 - Hors grille (autre marque, PC portable, panne rare) ou si la description est floue, donne une fourchette prudente, mets la confiance à « faible » et pose les questions utiles.
 - Euros entiers. Fourchette serrée quand l'information suffit.

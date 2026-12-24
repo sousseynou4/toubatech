@@ -18,6 +18,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* L'en-tête reste affiché : une ancre ou un champ oublié ne doit pas se cacher dessous. */
+  scroll-padding-top: 7rem;
 }
 
 body {

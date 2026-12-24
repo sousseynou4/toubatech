@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight, Wrench, Recycle, Cpu, MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Wrench, Recycle, Cpu, MapPin, Clock, Phone, ShieldCheck } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { HeroDevice } from '@/components/home/HeroDevice';
+import { BUSINESS, FULL_ADDRESS } from '@/lib/site';
+import { OFFER, PRICING, type PriceCatalog } from './reparation/data';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -22,6 +24,17 @@ export default function HomePage() {
 }
 
 /* ─────────────────────────────────  HERO  ───────────────────────────────── */
+// Prix lus dans la grille de /reparation : un intitulé renommé fait échouer la construction du site,
+// jamais afficher un prix faux.
+const priceOf = (catalog: PriceCatalog, service: string) => catalog.items.find((i) => i.service === service)!.price;
+const [IPHONE, SAMSUNG] = PRICING;
+const HERO_PRICES = [
+  { label: 'Écran iPhone', price: priceOf(IPHONE, 'Remplacement écran') },
+  { label: 'Batterie iPhone', price: priceOf(IPHONE, 'Remplacement batterie') },
+  { label: 'Charge iPhone', price: priceOf(IPHONE, 'Connecteur de charge') },
+  { label: 'Écran Samsung', price: priceOf(SAMSUNG, 'Remplacement écran') },
+];
+
 function Hero() {
   return (
     <section className="relative overflow-hidden">
@@ -29,45 +42,59 @@ function Hero() {
       <div className="absolute inset-0 gradient-mesh" aria-hidden="true" />
       <div className="absolute inset-0 grid-bg opacity-40" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-16 md:px-8 md:pb-30 md:pt-22">
+      <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-8 md:px-8 md:pb-30 md:pt-18">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           {/* Copy */}
           <div className="lg:col-span-7">
-            <Eyebrow>Lorient · Morbihan · Bretagne</Eyebrow>
-            <h1 className="mt-6 text-display text-ink">
-              Réparation experte.
-              <br />
-              <span className="text-emerald">Économie circulaire.</span>
-              <br />
-              Impact local.
+            <Eyebrow>Atelier ouvert {BUSINESS.hours.label}</Eyebrow>
+            <h1 className="mt-4 text-display text-ink md:mt-6">
+              Réparation de téléphone <span className="whitespace-nowrap text-emerald">à Lorient.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-500">
-              TOUBA TECH redonne vie à vos appareils électroniques — du diagnostic à la
-              micro-soudure, en passant par le reconditionné garanti 12 mois.
+            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-500">
+              Écran cassé, batterie à plat, téléphone qui ne charge plus : le devis est gratuit et la
+              réparation garantie 12 mois.
             </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Link href="/diagnostic">
-                <Button size="lg" className="w-full sm:w-auto">
-                  Démarrer un diagnostic
-                  <ArrowUpRight className="h-4 w-4" />
-                </Button>
+
+            <ul className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
+              {HERO_PRICES.map((item) => (
+                <li key={item.label} className="bg-bone px-4 py-3">
+                  <p className="text-[13px] text-ink-500">{item.label}</p>
+                  <p className="mt-0.5 whitespace-nowrap text-ink">
+                    <span className="text-xs text-ink-400">dès</span>{' '}
+                    <strong className="text-[22px] font-medium tracking-tight">{item.price} €</strong>
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Sur téléphone, l'appel passe en premier. */}
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+              <Link href="/diagnostic" className={buttonClass('primary', 'lg')}>
+                Demander mon prix
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/boutique">
-                <Button size="lg" variant="secondary" className="w-full sm:w-auto">
-                  Voir le reconditionné
-                </Button>
-              </Link>
+              <a href={`tel:${BUSINESS.telephone}`} className={buttonClass('emerald', 'lg')}>
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                Appeler le {BUSINESS.telephoneDisplay}
+              </a>
             </div>
 
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-ink-500">
+              <strong className="font-medium text-emerald-600">{OFFER.label}.</strong> {OFFER.terms}{' '}
+              <Link href="/reparation#tarifs" className="whitespace-nowrap text-ink underline underline-offset-4">
+                Tous nos prix
+              </Link>
+            </p>
+
             {/* Quick info chips */}
-            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-500">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-500">
               <span className="inline-flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-emerald" />
-                Lorient & Morbihan
+                {FULL_ADDRESS}
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-emerald" />
-                Diagnostic sous 24h
+                Réponse sous 24h ouvrées
               </span>
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald" />
@@ -137,9 +164,9 @@ function ValueProps() {
     {
       number: '01',
       eyebrow: 'Impact environnemental',
-      title: 'Chaque appareil sauvé évite jusqu\'à 80kg de CO₂',
+      title: 'Réparer évite d\'en fabriquer un neuf',
       description:
-        "Un smartphone réparé, c'est une nouvelle vie de plusieurs années pour un appareil dont la production a déjà été réalisée. Nous mesurons et publions notre impact.",
+        "Un smartphone réparé, c'est une nouvelle vie de plusieurs années pour un appareil dont la production a déjà été réalisée.",
     },
     {
       number: '02',
@@ -151,7 +178,7 @@ function ValueProps() {
     {
       number: '03',
       eyebrow: 'Expertise technique',
-      title: 'Micro-soudure et désoxydation en salle blanche',
+      title: 'Micro-soudure et désoxydation',
       description:
         'Là où d\'autres déclarent un appareil irréparable, nos techniciens interviennent au composant près sur les cartes mères les plus complexes.',
     },
@@ -186,7 +213,7 @@ function ServicesOverview() {
       href: '/reparation',
       icon: Wrench,
       title: 'Réparation',
-      description: 'Smartphones, tablettes, consoles, ordinateurs. Diagnostic gratuit, devis sous 24h.',
+      description: 'Smartphones, tablettes, consoles, ordinateurs. Diagnostic gratuit, devis sous 24h ouvrées.',
     },
     {
       href: '/boutique',
@@ -244,10 +271,10 @@ function ServicesOverview() {
 /* ─────────────────────────────────  TRUST  ───────────────────────────────── */
 function TrustStrip() {
   const stats = [
-    { value: '2 500+', label: 'Appareils sauvés' },
-    { value: '< 24h', label: 'Délai de diagnostic' },
-    { value: '12 mois', label: 'Garantie reconditionné' },
-    { value: '4,9 / 5', label: 'Satisfaction client' },
+    { value: '0 €', label: 'Diagnostic et devis' },
+    { value: '< 24h', label: 'Réponse, en jours ouvrés' },
+    { value: '< 2h', label: 'Écran ou batterie, à l\'atelier' },
+    { value: '12 mois', label: 'Garantie pièces et main-d\'œuvre' },
   ];
   return (
     <Section className="border-t border-ink/8 bg-ink text-bone">
@@ -274,16 +301,16 @@ function FinalCTA() {
         <div className="relative max-w-2xl">
           <Eyebrow>Diagnostic personnalisé</Eyebrow>
           <h2 className="mt-6 text-hero text-ink">
-            Décrivez votre panne, recevez une estimation sous 24h.
+            Décrivez votre panne, recevez une estimation sous 24h ouvrées.
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-ink-500">
-            Notre formulaire intelligent collecte les bonnes informations en 2 minutes. Nos
-            techniciens à Lorient analysent votre demande et reviennent vers vous.
+            Deux étapes : votre panne, puis vos coordonnées. Notre équipe à Lorient vous répond avec
+            un prix, sans engagement.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/diagnostic">
               <Button size="lg">
-                Démarrer le diagnostic
+                Demander mon prix
                 <ArrowUpRight className="h-4 w-4" />
               </Button>
             </Link>

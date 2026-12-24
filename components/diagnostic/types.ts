@@ -1,72 +1,12 @@
 export type DeviceType = 'smartphone' | 'tablette' | 'pc-portable' | 'console' | 'autre';
 
-export type Pickup = 'siege' | 'point-relais' | 'domicile';
-
-export type ProblemKey =
-  | 'ecran'
-  | 'batterie'
-  | 'charge'
-  | 'oxydation'
-  | 'micro-soudure'
-  | 'logiciel'
-  | 'autre';
-
-export type IncidentKey = 'chute' | 'eau' | 'reparation-anterieure' | 'aucun';
-
-export interface DiagnosticData {
-  // Step 1
-  device: DeviceType | null;
-  // Step 2
-  brand: string;
-  model: string;
-  // Step 3
-  problems: ProblemKey[];
-  problemDetails: string;
-  // Step 4
-  incident: IncidentKey | null;
-  incidentDetails: string;
-  // Step 5
-  fullName: string;
-  email: string;
-  phone: string;
-  pickup: Pickup | null;
-  preferredDate: string;
-  preferredTime: string;
-  consent: boolean;
-}
-
-export const initialData: DiagnosticData = {
-  device: null,
-  brand: '',
-  model: '',
-  problems: [],
-  problemDetails: '',
-  incident: null,
-  incidentDetails: '',
-  fullName: '',
-  email: '',
-  phone: '',
-  pickup: null,
-  preferredDate: '',
-  preferredTime: '',
-  consent: false,
-};
-
-export const STEPS = [
-  { id: 1, label: 'Appareil', short: 'Type' },
-  { id: 2, label: 'Modèle', short: 'Modèle' },
-  { id: 3, label: 'Problème', short: 'Panne' },
-  { id: 4, label: 'Historique', short: 'Contexte' },
-  { id: 5, label: 'Coordonnées', short: 'Contact' },
-  { id: 6, label: 'Récapitulatif', short: 'Récap' },
-] as const;
-
-export const DEVICE_OPTIONS: { key: DeviceType; label: string; description: string }[] = [
-  { key: 'smartphone', label: 'Smartphone', description: 'iPhone, Galaxy, Pixel…' },
-  { key: 'tablette', label: 'Tablette', description: 'iPad, Galaxy Tab…' },
-  { key: 'pc-portable', label: 'PC portable', description: 'MacBook, Windows, Linux' },
-  { key: 'console', label: 'Console', description: 'Switch, PS, Xbox' },
-  { key: 'autre', label: 'Autre', description: 'Décrivez votre appareil' },
+// Les clés sont celles de la base et de lib/validation.ts ; seuls les libellés peuvent changer ici.
+export const DEVICE_OPTIONS: { key: DeviceType; label: string }[] = [
+  { key: 'smartphone', label: 'Téléphone' },
+  { key: 'tablette', label: 'Tablette' },
+  { key: 'pc-portable', label: 'PC portable' },
+  { key: 'console', label: 'Console' },
+  { key: 'autre', label: 'Autre' },
 ];
 
 // Brand catalogue per device type — extend over time
@@ -78,25 +18,25 @@ export const BRAND_CATALOG: Record<DeviceType, string[]> = {
   autre: ['Autre'],
 };
 
-export const PROBLEM_OPTIONS: { key: ProblemKey; label: string; description: string }[] = [
-  { key: 'ecran', label: 'Écran cassé', description: 'Vitre fissurée, dalle HS, tactile défaillant' },
-  { key: 'batterie', label: 'Batterie faible', description: 'Autonomie réduite, ne tient plus la charge' },
-  { key: 'charge', label: 'Connecteur de charge', description: 'Charge intermittente ou impossible' },
-  { key: 'oxydation', label: 'Oxydation / contact eau', description: 'Désoxydation et nettoyage en salle blanche' },
-  { key: 'micro-soudure', label: 'Micro-soudure', description: 'Carte mère, composant à ressouder' },
-  { key: 'logiciel', label: 'Problème logiciel', description: 'Bug système, mise à jour, restauration' },
-  { key: 'autre', label: 'Autre', description: 'Décrivez librement la panne' },
+export const PROBLEM_OPTIONS = [
+  { key: 'ecran', label: 'Écran cassé' },
+  { key: 'batterie', label: 'Batterie faible' },
+  { key: 'charge', label: 'Ne charge plus' },
+  { key: 'oxydation', label: "Contact avec l'eau" },
+  { key: 'micro-soudure', label: 'Carte mère' },
+  { key: 'logiciel', label: 'Problème logiciel' },
+  { key: 'autre', label: 'Autre panne' },
 ];
 
-export const INCIDENT_OPTIONS: { key: IncidentKey; label: string }[] = [
-  { key: 'chute', label: 'Chute' },
-  { key: 'eau', label: 'Contact avec un liquide' },
-  { key: 'reparation-anterieure', label: 'Tentative de réparation précédente' },
-  { key: 'aucun', label: 'Aucun événement particulier' },
+export const INCIDENT_OPTIONS = [
+  { key: 'aucun', label: 'Rien de particulier' },
+  { key: 'chute', label: 'Une chute' },
+  { key: 'eau', label: 'Un contact avec un liquide' },
+  { key: 'reparation-anterieure', label: 'Une réparation déjà tentée' },
 ];
 
-export const PICKUP_OPTIONS: { key: Pickup; label: string; description: string }[] = [
-  { key: 'siege', label: 'Au siège à Lorient', description: 'Dépôt direct, sans rendez-vous' },
-  { key: 'point-relais', label: 'Point relais Morbihan', description: 'Réseau de points de dépôt partenaires' },
-  { key: 'domicile', label: 'Déplacement à domicile', description: 'Morbihan · frais applicables selon distance' },
+export const PICKUP_OPTIONS = [
+  { key: 'siege', label: "À l'atelier de Lorient" },
+  { key: 'point-relais', label: 'En point relais' },
+  { key: 'domicile', label: 'À domicile' },
 ];

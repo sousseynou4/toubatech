@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { StatusBadge } from './StatusBadge';
 import { DEVICE_LABELS, type DiagnosticStatus } from '@/lib/labels';
+import { originLabel } from '@/lib/origin';
 
 interface Diagnostic {
   id: string;
@@ -12,6 +13,7 @@ interface Diagnostic {
   model: string;
   full_name: string;
   problems: string[];
+  source: string | null;
   created_at: string;
 }
 
@@ -86,6 +88,7 @@ export function DiagnosticTable({ diagnostics }: { diagnostics: Diagnostic[] }) 
                   <p className="mt-0.5 truncate text-xs text-ink-400">
                     {d.full_name} · {timeAgo(d.created_at)}
                   </p>
+                  <p className="mt-0.5 truncate text-xs text-ink-400">Origine : {originLabel(d.source)}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 flex-shrink-0 text-ink-300 group-hover:text-ink" />
               </div>
@@ -105,6 +108,9 @@ export function DiagnosticTable({ diagnostics }: { diagnostics: Diagnostic[] }) 
                 </div>
                 <div className="col-span-2 min-w-0">
                   <p className="truncate text-sm text-ink">{d.full_name}</p>
+                  <p className="truncate text-[11px] text-ink-400" title={originLabel(d.source)}>
+                    Origine : {originLabel(d.source)}
+                  </p>
                 </div>
                 <div className="col-span-3">
                   <StatusBadge status={d.status} />

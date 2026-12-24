@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
       preferred_date: data.preferredDate || null,
       preferred_time: data.preferredTime || null,
       consent_given: data.consent,
-      source: 'web',
+      source: data.source || 'web',
       ip_address: ip,
       user_agent: userAgent,
     })

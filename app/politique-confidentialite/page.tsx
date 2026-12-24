@@ -31,9 +31,10 @@ export default function PolitiqueConfidentialitePage() {
       <ul>
         <li>
           <strong>Demande de diagnostic :</strong> nom, adresse e-mail, téléphone, type d'appareil,
-          marque, modèle, description de la panne, mode de prise en charge et créneau souhaité.
-          Nous enregistrons aussi l'adresse IP et le type de navigateur utilisés pour envoyer la
-          demande, afin de prévenir les abus.
+          marque, modèle, description de la panne et mode de prise en charge. Nous enregistrons
+          aussi l'adresse IP et le type de navigateur utilisés pour envoyer la demande, afin de
+          prévenir les abus, et la provenance de votre visite (publicité, moteur de recherche ou
+          site qui vous a conduit ici).
         </li>
         <li>
           <strong>Commande en ligne :</strong> nom, adresse e-mail, téléphone, adresse de
@@ -57,6 +58,7 @@ export default function PolitiqueConfidentialitePage() {
         <li>Traiter et livrer vos commandes, assurer le service après-vente et les garanties — <em>exécution du contrat</em>.</li>
         <li>Conserver les factures et pièces comptables — <em>obligation légale</em>.</li>
         <li>Assurer la sécurité du site et prévenir les abus — <em>intérêt légitime</em>.</li>
+        <li>Savoir quelles publicités et quels sites nous amènent des demandes — <em>intérêt légitime</em>.</li>
       </ul>
       <p>Nous n'envoyons pas de prospection commerciale sans votre accord préalable.</p>
 

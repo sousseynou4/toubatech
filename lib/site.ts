@@ -59,7 +59,7 @@ export const LEGAL: {
   vat: 'TVA non applicable, article 293 B du Code général des impôts',
   host: { name: 'Vercel Inc.', address: '340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis', website: 'https://vercel.com' },
   mediator: null,
-  lastUpdated: '18 octobre 2026',
+  lastUpdated: '24 décembre 2026',
 };
 
 export const FULL_ADDRESS = `${BUSINESS.address.streetAddress}, ${BUSINESS.address.postalCode} ${BUSINESS.address.addressLocality}`;

@@ -1,269 +1,332 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from 'lucide-react';
+import { useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Gamepad2,
+  HelpCircle,
+  Laptop,
+  Loader2,
+  Phone,
+  Smartphone,
+  Tablet,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { visitOrigin } from '@/lib/origin';
+import { BUSINESS } from '@/lib/site';
+import { cn } from '@/lib/utils';
 import {
-  type DiagnosticData,
-  initialData,
-  STEPS,
+  BRAND_CATALOG,
+  DEVICE_OPTIONS,
+  INCIDENT_OPTIONS,
+  PICKUP_OPTIONS,
+  PROBLEM_OPTIONS,
+  type DeviceType,
 } from './types';
-import {
-  Step1Device,
-  Step2Model,
-  Step3Problem,
-  Step4History,
-  Step5Contact,
-} from './Steps';
-import { Step6Summary } from './Summary';
 
-type Status = 'idle' | 'submitting' | 'success' | 'error';
+const DEVICE_ICONS: Record<DeviceType, typeof Smartphone> = {
+  smartphone: Smartphone,
+  tablette: Tablet,
+  'pc-portable': Laptop,
+  console: Gamepad2,
+  autre: HelpCircle,
+};
 
+const ERRORS = {
+  invalid: 'Un champ n’est pas valide. Vérifiez le modèle, votre email et votre téléphone.',
+  failed: 'Votre demande n’est pas partie. Réessayez dans un instant ou appelez-nous.',
+};
+
+// 16 px minimum dans les champs : en dessous, l'iPhone zoome sur la page.
+const inputClass =
+  'mt-2 w-full rounded-xl border border-ink/20 bg-bone px-4 py-3 text-base text-ink placeholder:text-ink-300 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+
+/**
+ * Demande de prix en deux étapes. Les deux restent dans la page : revenir en arrière ne perd rien.
+ * L'étape 2 est désactivée tant qu'elle est cachée, sinon ses champs vides bloqueraient l'étape 1.
+ */
 export function DiagnosticForm() {
-  const [step, setStep] = useState(1);
-  const [data, setData] = useState<DiagnosticData>(initialData);
-  const [status, setStatus] = useState<Status>('idle');
-  const [reference, setReference] = useState<string | null>(null);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [device, setDevice] = useState<DeviceType>('smartphone');
+  const [recap, setRecap] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<keyof typeof ERRORS | null>(null);
+  const [sent, setSent] = useState<{ reference: string; emailSent: boolean } | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const update = useCallback(
-    <K extends keyof DiagnosticData>(key: K, value: DiagnosticData[K]) => {
-      setData((d) => ({ ...d, [key]: value }));
-    },
-    []
-  );
+  const goTo = (next: 1 | 2) => {
+    flushSync(() => setStep(next));
+    titleRef.current?.focus();
+  };
 
-  const canProceed = useMemo(() => {
-    switch (step) {
-      case 1:
-        return !!data.device;
-      case 2:
-        return data.brand.length > 0 && data.model.trim().length > 0;
-      case 3:
-        return data.problems.length > 0;
-      case 4:
-        return !!data.incident;
-      case 5:
-        return (
-          data.fullName.trim().length > 1 &&
-          /^\S+@\S+\.\S+$/.test(data.email) &&
-          data.phone.trim().length >= 8 &&
-          !!data.pickup &&
-          data.consent
-        );
-      case 6:
-        return true;
-      default:
-        return false;
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const problems = values.getAll('problems');
+    form
+      .querySelector<HTMLInputElement>('input[name="problems"]')
+      ?.setCustomValidity(problems.length ? '' : 'Choisissez au moins une panne.');
+    if (!form.reportValidity()) return;
+
+    if (step === 1) {
+      const brand = values.get('brand');
+      setRecap(
+        [
+          `${brand === 'Autre' ? '' : `${brand} `}${values.get('model')}`,
+          ...PROBLEM_OPTIONS.filter((option) => problems.includes(option.key)).map((option) => option.label),
+        ].join(' · ')
+      );
+      goTo(2);
+      return;
     }
-  }, [step, data]);
 
-  const next = () => setStep((s) => Math.min(s + 1, 6));
-  const prev = () => setStep((s) => Math.max(s - 1, 1));
-  const goTo = (s: number) => setStep(s);
-
-  const submit = async () => {
-    setStatus('submitting');
+    setSending(true);
+    setError(null);
     try {
       const res = await fetch('/api/diagnostic', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...Object.fromEntries(values),
+          problems,
+          consent: values.has('consent'),
+          source: visitOrigin(),
+        }),
       });
-      if (!res.ok) throw new Error('Submission failed');
-      const json = await res.json();
-      setReference(json.reference);
-      setStatus('success');
-    } catch (err) {
-      console.error(err);
-      setStatus('error');
+      if (res.ok) setSent(await res.json());
+      else setError(res.status === 400 ? 'invalid' : 'failed');
+    } catch {
+      setError('failed');
     }
+    setSending(false);
   };
 
-  if (status === 'success') {
-    return <SuccessScreen reference={reference} />;
-  }
+  if (sent) return <SuccessScreen {...sent} />;
 
   return (
-    <div className="relative">
-      {/* Progress rail */}
-      <ProgressRail currentStep={step} />
+    <form
+      onSubmit={submit}
+      noValidate
+      className="overflow-hidden rounded-3xl border border-ink/10 bg-bone shadow-soft"
+    >
+      <div className="h-1 bg-ink/8" aria-hidden="true">
+        <div className={cn('h-full bg-emerald transition-all duration-500', step === 1 ? 'w-1/2' : 'w-full')} />
+      </div>
 
-      {/* Form card */}
-      <div className="relative mt-8 overflow-hidden rounded-3xl border border-ink/10 bg-bone shadow-soft md:mt-12">
-        {/* Subtle decorative gradient at top */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ink via-emerald to-ink opacity-40" />
+      <div className="px-5 py-7 md:px-12 md:py-11">
+        <p className="font-mono text-[11px] tracking-[0.2em] text-emerald-600 uppercase">Étape {step} sur 2</p>
+        <h2 ref={titleRef} tabIndex={-1} className="mt-2 text-h1 text-ink outline-none">
+          {step === 1 ? 'Quelle est la panne\u00a0?' : 'Où envoyer le prix\u00a0?'}
+        </h2>
 
-        <div className="px-5 py-10 md:px-12 md:py-14">
-          <AnimatePresence mode="wait">
-            <motion.div key={step}>
-              {step === 1 && <Step1Device data={data} update={update} />}
-              {step === 2 && <Step2Model data={data} update={update} />}
-              {step === 3 && <Step3Problem data={data} update={update} />}
-              {step === 4 && <Step4History data={data} update={update} />}
-              {step === 5 && <Step5Contact data={data} update={update} />}
-              {step === 6 && <Step6Summary data={data} onEdit={goTo} />}
-            </motion.div>
-          </AnimatePresence>
+        <div hidden={step !== 1} className="mt-7 space-y-7">
+          <Choices legend="Votre appareil">
+            {DEVICE_OPTIONS.map(({ key, label }) => {
+              const Icon = DEVICE_ICONS[key];
+              return (
+                <Choice
+                  key={key}
+                  type="radio"
+                  name="device"
+                  value={key}
+                  checked={device === key}
+                  onChange={() => setDevice(key)}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                  {label}
+                </Choice>
+              );
+            })}
+          </Choices>
+
+          <Choices legend="Marque">
+            {BRAND_CATALOG[device].map((brand, _, brands) => (
+              <Choice
+                key={`${device}-${brand}`}
+                type="radio"
+                name="brand"
+                value={brand}
+                defaultChecked={brands.length === 1}
+                required
+              >
+                {brand}
+              </Choice>
+            ))}
+          </Choices>
+
+          <label className="block text-sm font-medium text-ink">
+            Modèle
+            <input
+              name="model"
+              required
+              maxLength={120}
+              autoComplete="off"
+              placeholder="iPhone 13, Galaxy A54… ou « je ne sais pas »"
+              className={inputClass}
+            />
+          </label>
+
+          <Choices legend="Panne" hint="plusieurs choix possibles">
+            {PROBLEM_OPTIONS.map(({ key, label }) => (
+              <Choice key={key} type="checkbox" name="problems" value={key}>
+                {label}
+              </Choice>
+            ))}
+          </Choices>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <label className="block text-sm font-medium text-ink">
+              Que s&apos;est-il passé ?
+              <select name="incident" defaultValue="aucun" className={inputClass}>
+                {INCIDENT_OPTIONS.map(({ key, label }) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium text-ink">
+              Précisions <span className="font-normal text-ink-400">(facultatif)</span>
+              <textarea
+                name="problemDetails"
+                rows={2}
+                maxLength={2000}
+                placeholder="L'écran s'allume mais ne répond plus…"
+                className={inputClass}
+              />
+            </label>
+          </div>
         </div>
 
-        {/* Navigation footer */}
-        <div className="flex flex-col gap-3 border-t border-ink/8 bg-mist/30 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-12">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={prev}
-            disabled={step === 1 || status === 'submitting'}
-            className="order-2 md:order-1"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Précédent
-          </Button>
+        <fieldset hidden={step !== 2} disabled={step !== 2} className="mt-4 space-y-6">
+          <p className="text-[15px] text-ink-500">{recap}</p>
+          <div className="grid gap-5 md:grid-cols-2">
+            <label className="block text-sm font-medium text-ink">
+              Nom
+              <input name="fullName" required minLength={2} maxLength={120} autoComplete="name" className={inputClass} />
+            </label>
+            <label className="block text-sm font-medium text-ink">
+              Téléphone
+              <input
+                name="phone"
+                type="tel"
+                required
+                minLength={8}
+                maxLength={30}
+                autoComplete="tel"
+                className={inputClass}
+              />
+            </label>
+          </div>
+          <label className="block text-sm font-medium text-ink">
+            Email
+            <input name="email" type="email" required maxLength={160} autoComplete="email" className={inputClass} />
+          </label>
 
-          <p className="order-1 text-center font-mono text-[11px] tracking-[0.18em] text-ink-400 uppercase md:order-2">
-            Étape {step} / {STEPS.length}
+          <Choices legend="Réparation" hint="à domicile, des frais s'ajoutent selon la distance">
+            {PICKUP_OPTIONS.map(({ key, label }) => (
+              <Choice key={key} type="radio" name="pickup" value={key} defaultChecked={key === 'siege'}>
+                {label}
+              </Choice>
+            ))}
+          </Choices>
+
+          <div className="flex items-start gap-3 text-sm leading-relaxed text-ink-500">
+            <input id="consent" name="consent" type="checkbox" required className="mt-1 h-4 w-4 flex-shrink-0 accent-ink" />
+            <p>
+              <label htmlFor="consent">
+                J&apos;accepte que TOUBA TECH utilise ces informations pour me répondre. Aucune publicité sans mon
+                accord.
+              </label>{' '}
+              <a href="/politique-confidentialite" target="_blank" className="underline underline-offset-4">
+                Confidentialité
+              </a>
+            </p>
+          </div>
+        </fieldset>
+
+        {error && (
+          <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            {ERRORS[error]}
           </p>
+        )}
 
-          {step < 6 ? (
-            <Button
-              type="button"
-              onClick={next}
-              disabled={!canProceed}
-              className="order-3"
-            >
+        <div className="mt-8 flex flex-col gap-3 md:flex-row-reverse md:justify-between">
+          {step === 1 ? (
+            <Button type="submit" size="lg">
               Continuer
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : (
-            <Button
-              type="button"
-              variant="emerald"
-              onClick={submit}
-              disabled={status === 'submitting'}
-              className="order-3"
-            >
-              {status === 'submitting' ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Envoi en cours
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  Envoyer ma demande
-                </>
-              )}
-            </Button>
+            <>
+              <Button type="submit" size="lg" variant="emerald" disabled={sending}>
+                {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {sending ? 'Envoi en cours' : 'Recevoir mon prix'}
+              </Button>
+              <Button type="button" size="lg" variant="ghost" onClick={() => goTo(1)} disabled={sending}>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Modifier la panne
+              </Button>
+            </>
           )}
         </div>
-
-        {status === 'error' && (
-          <div className="border-t border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 md:px-12">
-            Une erreur est survenue. Vérifiez votre connexion et réessayez, ou contactez-nous
-            directement.
-          </div>
-        )}
       </div>
-    </div>
+    </form>
   );
 }
 
-/* ─────────────────────────────────  PROGRESS  ───────────────────────────────── */
-function ProgressRail({ currentStep }: { currentStep: number }) {
+function Choices({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="relative">
-      {/* Step labels — desktop */}
-      <ol className="hidden grid-cols-6 gap-2 md:grid" aria-label="Progression du diagnostic">
-        {STEPS.map((s) => {
-          const done = s.id < currentStep;
-          const active = s.id === currentStep;
-          return (
-            <li key={s.id} className="flex flex-col gap-2">
-              <div className="relative h-[3px] overflow-hidden rounded-full bg-ink/8">
-                <motion.div
-                  className="absolute inset-y-0 left-0 rounded-full bg-emerald"
-                  initial={false}
-                  animate={{ width: done ? '100%' : active ? '50%' : '0%' }}
-                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] transition-colors ${
-                    done
-                      ? 'bg-emerald text-bone'
-                      : active
-                      ? 'bg-ink text-bone'
-                      : 'bg-ink/8 text-ink-400'
-                  }`}
-                >
-                  {done ? <Check className="h-3 w-3" strokeWidth={3} /> : s.id}
-                </span>
-                <span
-                  className={`text-xs ${active ? 'font-medium text-ink' : 'text-ink-400'}`}
-                >
-                  {s.label}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-
-      {/* Mobile: simple progress bar */}
-      <div className="md:hidden">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] tracking-[0.18em] text-ink-400 uppercase">
-            Étape {currentStep} / 6
-          </span>
-          <span className="text-xs font-medium text-ink">
-            {STEPS[currentStep - 1]?.label}
-          </span>
-        </div>
-        <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-ink/8">
-          <motion.div
-            className="h-full bg-gradient-to-r from-ink to-emerald"
-            initial={false}
-            animate={{ width: `${(currentStep / 6) * 100}%` }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          />
-        </div>
-      </div>
-    </div>
+    <fieldset>
+      <legend className="text-sm font-medium text-ink">
+        {legend} {hint && <span className="font-normal text-ink-400">({hint})</span>}
+      </legend>
+      <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+    </fieldset>
   );
 }
 
-/* ─────────────────────────────────  SUCCESS  ───────────────────────────────── */
-function SuccessScreen({ reference }: { reference: string | null }) {
+/** Case ou bouton radio natif posé, invisible, sur toute la pastille : clavier et validation du navigateur gardés. */
+function Choice({ children, ...input }: InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden rounded-3xl border border-emerald/20 bg-bone p-10 shadow-lift md:p-16"
-    >
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-ink/5 blur-3xl" />
+    <label className="relative">
+      <input {...input} className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+      <span className="flex min-h-11 items-center gap-2 rounded-xl border border-ink/20 px-3.5 text-[15px] text-ink transition-colors peer-hover:border-ink/50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bone peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
+        {children}
+      </span>
+    </label>
+  );
+}
 
-      <div className="relative">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald text-bone">
-          <Check className="h-7 w-7" strokeWidth={2.5} />
-        </div>
-        <h2 className="mt-6 text-h1 text-ink">Demande bien reçue</h2>
-        <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-500">
-          Un email de confirmation vient de partir vers votre boîte. Notre équipe analyse votre
-          demande et vous recontacte sous 24h ouvrées avec un pré-diagnostic et une estimation
-          tarifaire.
-        </p>
-        {reference && (
-          <div className="mt-6 inline-flex items-center gap-3 rounded-xl border border-ink/10 bg-mist/40 px-4 py-2.5">
-            <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">
-              Référence
-            </span>
-            <span className="font-mono text-sm font-medium text-ink">{reference}</span>
-          </div>
-        )}
-      </div>
-    </motion.div>
+function SuccessScreen({ reference, emailSent }: { reference: string; emailSent: boolean }) {
+  return (
+    <div className="rounded-3xl border border-emerald/25 bg-bone p-7 shadow-lift md:p-14">
+      <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald text-bone">
+        <Check className="h-7 w-7" strokeWidth={2.5} aria-hidden="true" />
+      </span>
+      <h2 ref={(title) => title?.focus()} tabIndex={-1} className="mt-6 text-h1 text-ink outline-none">
+        Demande bien reçue
+      </h2>
+      <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-500">
+        Nous vous répondons avec un prix sous 24h ouvrées.
+        {emailSent && ' Un email de confirmation vient de partir vers votre boîte.'}
+      </p>
+      <p className="mt-6 text-sm text-ink-500">
+        Référence <strong className="font-mono font-medium text-ink">{reference}</strong>
+      </p>
+      <a
+        href={`tel:${BUSINESS.telephone}`}
+        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-ink underline underline-offset-4"
+      >
+        <Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+        <span>
+          C&apos;est urgent&nbsp;? Appelez le <span className="whitespace-nowrap">{BUSINESS.telephoneDisplay}</span>
+        </span>
+      </a>
+    </div>
   );
 }

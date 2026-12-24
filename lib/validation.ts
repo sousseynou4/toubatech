@@ -28,6 +28,8 @@ export const diagnosticSchema = z.object({
   consent: z.literal(true, {
     errorMap: () => ({ message: 'Le consentement RGPD est requis' }),
   }),
+  // Origine de la visite : illisible, elle est ignorée, jamais une raison de perdre la demande.
+  source: z.string().trim().max(200).catch(''),
 });
 
 export type DiagnosticPayload = z.infer<typeof diagnosticSchema>;

@@ -15,6 +15,7 @@ import {
   INCIDENT_LABELS,
   PICKUP_LABELS,
 } from '@/lib/labels';
+import { originLabel } from '@/lib/origin';
 
 interface TeamNotificationEmailProps {
   reference: string;
@@ -31,6 +32,7 @@ interface TeamNotificationEmailProps {
   pickup: string;
   preferredDate?: string;
   preferredTime?: string;
+  source?: string;
 }
 
 const BRAND = {
@@ -59,6 +61,7 @@ export default function TeamNotificationEmail({
   pickup = 'siege',
   preferredDate = '',
   preferredTime = '',
+  source = '',
 }: TeamNotificationEmailProps) {
   // Quick urgency heuristic for visual emphasis
   const urgent = problems.includes('oxydation') || problems.includes('micro-soudure');
@@ -158,6 +161,7 @@ export default function TeamNotificationEmail({
                 />
               )}
               <DataRow label="Historique" value={INCIDENT_LABELS[incident]} />
+              <DataRow label="Origine" value={originLabel(source)} />
 
               {problemDetails && (
                 <Section

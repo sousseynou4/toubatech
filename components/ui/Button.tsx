@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
   ghost:
     'bg-transparent text-ink hover:bg-ink/5',
   emerald:
-    'bg-emerald text-bone hover:bg-emerald-500 active:bg-emerald-600 shadow-soft',
+    'bg-emerald-500 text-bone hover:bg-emerald-600 active:bg-emerald-700 shadow-soft',
 };
 
 const sizes: Record<Size, string> = {
@@ -26,22 +26,20 @@ const sizes: Record<Size, string> = {
   lg: 'h-13 px-7 text-[15px]',
 };
 
+/** Les mêmes styles pour un vrai lien (tel:, page) : un bouton dans un lien ne s'ouvre pas partout. */
+export const buttonClass = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
+  cn(
+    'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-all duration-200',
+    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+    'disabled:pointer-events-none disabled:opacity-50',
+    variants[variant],
+    sizes[size],
+    className
+  );
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-all duration-200',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-          'disabled:pointer-events-none disabled:opacity-50',
-          variants[variant],
-          sizes[size],
-          className
-        )}
-        {...props}
-      />
-    );
+  ({ className, variant, size, ...props }, ref) => {
+    return <button ref={ref} className={buttonClass(variant, size, className)} {...props} />;
   }
 );
 

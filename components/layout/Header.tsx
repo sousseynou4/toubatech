@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, Phone, X, ArrowUpRight } from 'lucide-react';
 import { CartButton } from '@/components/boutique/CartButton';
+import { visitOrigin } from '@/lib/origin';
+import { BUSINESS } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const NAV = [
@@ -18,6 +20,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    visitOrigin(); // à l'arrivée : un lien de pub perd ses paramètres dès la page suivante
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -60,11 +63,20 @@ export function Header() {
         <div className="flex items-center gap-2.5">
           <CartButton />
 
+          <a
+            href={`tel:${BUSINESS.telephone}`}
+            aria-label={`Appeler TOUBA TECH au ${BUSINESS.telephoneDisplay}`}
+            className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-medium text-bone transition-colors hover:bg-emerald-600 lg:w-auto lg:px-4"
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden lg:inline">{BUSINESS.telephoneDisplay}</span>
+          </a>
+
           <Link
             href="/diagnostic"
-            className="group hidden items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-bone transition-all hover:bg-ink-700 md:inline-flex"
+            className="group hidden h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-bone transition-all hover:bg-ink-700 md:inline-flex"
           >
-            Diagnostic
+            Demander mon prix
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
 
@@ -97,7 +109,7 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-3 text-sm font-medium text-bone"
             >
-              Démarrer un diagnostic
+              Demander mon prix
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </nav>

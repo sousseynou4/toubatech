@@ -127,6 +127,7 @@ export async function sendDiagnosticEmails({
           pickup: data.pickup,
           preferredDate: data.preferredDate || '',
           preferredTime: data.preferredTime,
+          source: data.source,
         })
       );
 

@@ -7,6 +7,7 @@ import { Play, X } from 'lucide-react';
  * Téléphone animé de la page d'accueil.
  * Le cadre est en CSS (net à toutes les tailles) ; seul l'écran est une vidéo : boucle de 8 s
  * sans son, générée par le moteur du spot « Ça repart » (marketing/spot-ca-repart/render_web.py).
+ * - la vidéo (1,7 Mo) attend que la page soit chargée et que le téléphone soit visible ;
  * - pause quand le téléphone sort de l'écran (économie de batterie et de données) ;
  * - image fixe pour les visiteurs qui ont demandé moins d'animations ;
  * - le bouton ouvre le spot complet (20 s, avec le son), chargé seulement au clic.
@@ -35,8 +36,13 @@ export function HeroDevice() {
       },
       { threshold: 0.25 }
     );
-    io.observe(video);
-    return () => io.disconnect();
+    const start = () => io.observe(video);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.removeEventListener('load', start);
+      io.disconnect();
+    };
   }, [reducedMotion]);
 
   return (
@@ -57,11 +63,10 @@ export function HeroDevice() {
               className="h-full w-full object-cover"
               src="/videos/hero-loop.mp4"
               poster="/videos/hero-poster.jpg"
-              autoPlay
               muted
               loop
               playsInline
-              preload="auto"
+              preload="none"
               aria-hidden="true"
             />
           )}
