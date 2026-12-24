@@ -2,6 +2,9 @@ import type { MetadataRoute } from 'next';
 import { getServerSupabase } from '@/lib/supabase';
 import { SITE_URL } from '@/lib/site';
 
+// Généré à chaque visite : un produit ajouté ou retiré se voit sans nouveau déploiement.
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
   const now = new Date();

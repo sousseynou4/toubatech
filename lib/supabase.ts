@@ -25,6 +25,8 @@ export function getServerSupabase() {
     getEnv('SUPABASE_SERVICE_ROLE_KEY'),
     {
       auth: { persistSession: false, autoRefreshToken: false },
+      // Sans no-store, Next garde les lectures un an : factures invisibles, produits retirés toujours en ligne.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
     }
   );
 }

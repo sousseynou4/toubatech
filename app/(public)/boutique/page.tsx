@@ -4,6 +4,7 @@ import { ArrowUpRight, Leaf, ShieldCheck, RefreshCw, Truck } from 'lucide-react'
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { ProductCard, type Product } from '@/components/boutique/ProductCard';
 import { BoutiqueFilters } from '@/components/boutique/BoutiqueFilters';
+import { BUSINESS } from '@/lib/site';
 import { getServerSupabase } from '@/lib/supabase';
 
 export const metadata: Metadata = {
@@ -18,9 +19,6 @@ export const metadata: Metadata = {
     url: '/boutique',
   },
 };
-
-// Don't cache aggressively — products may go in/out of stock often
-export const revalidate = 60;
 
 interface SearchParams {
   category?: string;
@@ -86,6 +84,7 @@ export default async function BoutiquePage({
   searchParams: SearchParams;
 }) {
   const products = await getProducts(searchParams);
+  const shopIsEmpty = products.length === 0 && !searchParams.category && !searchParams.grade;
 
   return (
     <>
@@ -93,9 +92,20 @@ export default async function BoutiquePage({
       <ReassuranceStrip />
 
       <Section>
-        <BoutiqueFilters />
+        {!shopIsEmpty && <BoutiqueFilters />}
 
-        {products.length === 0 ? (
+        {shopIsEmpty ? (
+          <div className="rounded-2xl border border-ink/10 bg-bone p-12 text-center">
+            <h2 className="text-h2 text-ink">Aucun appareil en vente pour le moment</h2>
+            <p className="mt-3 text-[15px] text-ink-500">
+              Vous cherchez un modèle précis ? Appelez l'atelier au{' '}
+              <a href={`tel:${BUSINESS.telephone}`} className="whitespace-nowrap font-medium text-ink underline underline-offset-4">
+                {BUSINESS.telephoneDisplay}
+              </a>
+              .
+            </p>
+          </div>
+        ) : products.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-ink/10 bg-bone p-12 text-center">
             <p className="font-mono text-[10px] tracking-[0.2em] text-ink-400 uppercase">
               Aucun produit
