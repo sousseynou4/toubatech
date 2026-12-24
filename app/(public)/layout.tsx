@@ -26,6 +26,12 @@ const jsonLd = {
       email: BUSINESS.email,
       address: { '@type': 'PostalAddress', ...BUSINESS.address },
       areaServed: BUSINESS.areaServed,
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: BUSINESS.hours.opens,
+        closes: BUSINESS.hours.closes,
+      },
       priceRange: '€€',
       sameAs: BUSINESS.sameAs,
     },

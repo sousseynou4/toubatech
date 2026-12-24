@@ -32,6 +32,7 @@ export function AdminHeader() {
           <nav className="flex items-center gap-4 text-sm text-ink-500" aria-label="Console admin">
             <Link href="/admin" className="transition-colors hover:text-ink">Demandes</Link>
             <Link href="/admin/factures" className="transition-colors hover:text-ink">Factures</Link>
+            <Link href="/admin/comptes" className="transition-colors hover:text-ink">Comptes</Link>
           </nav>
           <Link
             href="/"

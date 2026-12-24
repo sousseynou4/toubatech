@@ -39,7 +39,7 @@ export default function ContactPage() {
           <a href={`mailto:${BUSINESS.email}`} className="hover:text-emerald">{BUSINESS.email}</a>
         </ContactCard>
         <ContactCard icon={<Clock className="h-5 w-5" />} label="Horaires">
-          <p>Du lundi au samedi, 9h30–19h</p>
+          <p>Du lundi au samedi, {BUSINESS.hours.label}</p>
         </ContactCard>
       </div>
 

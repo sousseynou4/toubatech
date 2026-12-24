@@ -59,7 +59,7 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald" strokeWidth={1.6} />
-                <span>Lun–Sam, 9h30–19h</span>
+                <span>Lun–Sam, {BUSINESS.hours.label}</span>
               </li>
             </ul>
           </div>

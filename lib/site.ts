@@ -14,6 +14,8 @@ export const BUSINESS = {
   telephone: '+33782935666',
   telephoneDisplay: '07 82 93 56 66',
   email: 'contact@toubatech.eu',
+  // Du lundi au samedi ; à garder identique à la fiche Google.
+  hours: { label: '9h–19h', opens: '09:00', closes: '19:00' },
   address: {
     streetAddress: '25 avenue du Général de Gaulle',
     postalCode: '56100',

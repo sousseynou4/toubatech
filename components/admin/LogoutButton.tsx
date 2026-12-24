@@ -26,7 +26,7 @@ export function LogoutButton() {
       ) : (
         <LogOut className="h-3 w-3" />
       )}
-      Déconnexion
+      <span className="sr-only sm:not-sr-only">Déconnexion</span>
     </button>
   );
 }
