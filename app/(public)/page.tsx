@@ -52,7 +52,7 @@ function Hero() {
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/reconditionne">
+              <Link href="/boutique">
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto">
                   Voir le reconditionné
                 </Button>
@@ -189,7 +189,7 @@ function ServicesOverview() {
       description: 'Smartphones, tablettes, consoles, ordinateurs. Diagnostic gratuit, devis sous 24h.',
     },
     {
-      href: '/reconditionne',
+      href: '/boutique',
       icon: Recycle,
       title: 'Reconditionné',
       description: 'iPhone, Galaxy, iPad reconditionnés et garantis 12 mois. Origine traçable.',

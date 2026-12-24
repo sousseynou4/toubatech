@@ -9,7 +9,7 @@ const GRADE_CONFIG: Record<
   A: {
     label: 'Grade A',
     classes: 'border-emerald/25 bg-emerald/8 text-emerald',
-    description: 'Comme neuf',
+    description: 'Excellent état',
   },
   B: {
     label: 'Grade B',

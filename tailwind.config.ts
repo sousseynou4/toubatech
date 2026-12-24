@@ -51,6 +51,7 @@ const config: Config = {
         'h2': ['clamp(1.375rem, 2.2vw, 1.75rem)', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '500' }],
       },
       spacing: {
+        '13': '3.25rem',
         '18': '4.5rem',
         '22': '5.5rem',
         '30': '7.5rem',

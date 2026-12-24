@@ -145,7 +145,7 @@ values
    array['https://images.unsplash.com/photo-1611472173362-3f53dbd65d80?w=1200&q=80']),
 
   ('samsung-galaxy-s22-128go-grade-a', 'smartphone', 'Samsung', 'Galaxy S22', '128 Go', 'Phantom Black', 'A', 36900, 84900, 71.8,
-   'Samsung Galaxy S22 reconditionné Grade A, comme neuf. Écran Dynamic AMOLED 2X 120Hz parfaitement préservé. Triple capteur photo, processeur Snapdragon 8 Gen 1 ou Exynos 2200 selon arrivage.',
+   'Samsung Galaxy S22 reconditionné Grade A. Écran Dynamic AMOLED 2X 120Hz parfaitement préservé. Triple capteur photo, processeur Snapdragon 8 Gen 1 ou Exynos 2200 selon arrivage.',
    'Galaxy S22 128 Go, Grade A, écran impeccable',
    array['Écran Dynamic AMOLED 2X 6,1" 120Hz', 'Triple capteur 50+12+10 Mpx', 'Compatible 5G', 'IP68', 'Garantie 12 mois'],
    array['https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=1200&q=80']),

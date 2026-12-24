@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button } from '@/components/ui/Button';
-import { SITE_URL } from '@/lib/site';
+import { BUSINESS, SITE_URL } from '@/lib/site';
 import { FAQAccordion } from './FAQAccordion';
 import { SERVICES, PRICING, PROCESS_STEPS, FAQ, type RepairService } from './data';
 
@@ -106,7 +106,7 @@ function Hero() {
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <a href="tel:+33000000000">
+              <a href={`tel:${BUSINESS.telephone}`}>
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto">
                   <Phone className="h-3.5 w-3.5" />
                   Nous appeler
@@ -525,7 +525,7 @@ function FinalCTA() {
                 <ArrowUpRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/reconditionne">
+            <Link href="/boutique">
               <Button size="lg" variant="secondary">
                 Voir le reconditionné
               </Button>
