@@ -188,7 +188,6 @@ function QualiRepar() {
             </h3>
             <ul className="mt-6 space-y-3.5 text-sm leading-relaxed text-ink-600">
               <CheckItem>Engagement écrit de qualité de service</CheckItem>
-              <CheckItem>Pièces et procédures certifiées</CheckItem>
               <CheckItem>Devis transparent obligatoire</CheckItem>
               <CheckItem>Garantie minimale contractuelle</CheckItem>
               <CheckItem>Audit régulier par l'éco-organisme</CheckItem>

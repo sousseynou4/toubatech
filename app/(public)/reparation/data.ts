@@ -27,7 +27,7 @@ export const SERVICES: RepairService[] = [
     shortDescription:
       'Les réparations les plus courantes, traitées en express dans notre atelier de Lorient.',
     longDescription:
-      "Remplacement de vitre tactile, dalle LCD ou OLED, batterie défaillante, connecteur de charge usé, haut-parleur, microphone, caméra. Nous travaillons avec des pièces certifiées d'origine ou de qualité équivalente, jamais de pièces compatibles bas de gamme.",
+      "Remplacement de vitre tactile, dalle LCD ou OLED, batterie défaillante, connecteur de charge usé, haut-parleur, microphone, caméra. Nous travaillons avec des pièces d'origine ou de qualité équivalente, jamais de pièces compatibles bas de gamme.",
     features: [
       'Écrans OEM ou qualité incell premium',
       'Batteries grade A — cycles garantis',
@@ -43,7 +43,7 @@ export const SERVICES: RepairService[] = [
     shortDescription:
       "Là où d'autres déclarent un appareil irréparable, nous intervenons au composant près.",
     longDescription:
-      "Reballing de processeur, remplacement de puce de charge IC, réparation de tracé de carte mère, déshabillage et soudure de composants en BGA. Nos techniciens sont formés aux techniques utilisées dans l'industrie aéronautique et médicale.",
+      "Reballing de processeur, remplacement de puce de charge IC, réparation de tracé de carte mère, déshabillage et soudure de composants en BGA.",
     features: [
       'Station de soudure à air chaud précision 0,1°C',
       'Microscope binoculaire 40x',
@@ -190,9 +190,9 @@ export const PROCESS_STEPS: ProcessStep[] = [
   },
   {
     number: '03',
-    title: 'Réparation certifiée',
+    title: 'Réparation soignée',
     description:
-      'Nos techniciens interviennent avec des pièces certifiées et un outillage professionnel. Photos avant/après pour les interventions complexes. Suivi en temps réel.',
+      'Nos techniciens interviennent avec des pièces d\'origine ou de qualité équivalente et un outillage professionnel. Photos avant/après pour les interventions complexes. Suivi en temps réel.',
   },
   {
     number: '04',
