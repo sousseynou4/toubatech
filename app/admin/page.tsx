@@ -1,102 +1,102 @@
+import Link from 'next/link';
+import { UserPlus } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
-import { StatsBar } from '@/components/admin/StatsBar';
 import { DiagnosticTable } from '@/components/admin/DiagnosticTable';
-import { getServerSupabase } from '@/lib/supabase';
-import type { DiagnosticStatus } from '@/lib/labels';
+import { MonthCard } from '@/components/admin/crm/MonthCard';
+import { ReadError } from '@/components/admin/crm/ReadError';
+import { TodoCard } from '@/components/admin/crm/TodoCard';
+import { monthName } from '@/lib/comptes';
+import { averageRepair, isWon, leftCents, monthForecast, todoList, type CrmRequest } from '@/lib/crm';
+import { readCrm } from '@/lib/crm-data';
+import { todayParis } from '@/lib/invoice';
 import { originLabel } from '@/lib/origin';
 
-interface DiagnosticRow {
-  id: string;
-  reference: string;
-  status: DiagnosticStatus;
-  device: string;
-  brand: string;
-  model: string;
-  full_name: string;
-  problems: string[];
-  source: string | null;
-  created_at: string;
-}
-
-async function getDiagnostics(): Promise<DiagnosticRow[]> {
-  const supabase = getServerSupabase();
-  const { data, error } = await supabase
-    .from('diagnostics')
-    .select(
-      'id, reference, status, device, brand, model, full_name, problems, source, created_at'
-    )
-    .order('created_at', { ascending: false })
-    .limit(200);
-
-  if (error) {
-    console.error('[admin] failed to fetch diagnostics:', error);
-    return [];
-  }
-  return (data ?? []) as DiagnosticRow[];
-}
+const LISTED = 200;
 
 /** Demandes des 30 derniers jours par origine, la plus fréquente d'abord. */
-function countOrigins(diagnostics: DiagnosticRow[]): [string, number][] {
+function countOrigins(requests: CrmRequest[]) {
   const since = Date.now() - 30 * 86_400_000;
-  const counts = new Map<string, number>();
-  for (const d of diagnostics) {
-    if (Date.parse(d.created_at) < since) continue;
-    const origin = originLabel(d.source);
-    counts.set(origin, (counts.get(origin) ?? 0) + 1);
+  const counts = new Map<string, { asked: number; won: number }>();
+  for (const r of requests) {
+    if (Date.parse(r.created_at) < since) continue;
+    const origin = originLabel(r.source);
+    const { asked, won } = counts.get(origin) ?? { asked: 0, won: 0 };
+    counts.set(origin, { asked: asked + 1, won: won + Number(isWon(r)) });
   }
-  return Array.from(counts).sort((a, b) => b[1] - a[1]);
+  return Array.from(counts).sort((a, b) => b[1].asked - a[1].asked);
 }
 
 export default async function AdminDashboardPage() {
-  const diagnostics = await getDiagnostics();
-  const origins = countOrigins(diagnostics);
+  const crm = await readCrm().catch((error) => console.error('[admin] read failed:', error));
+  if (!crm) return <ReadError title="Tableau de bord" />;
+
+  const today = todayParis();
+  const average = averageRepair(crm.requests, crm.parts);
+  const origins = countOrigins(crm.requests);
 
   return (
     <>
       <AdminHeader />
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
-        <header className="mb-10">
-          <p className="font-mono text-[11px] tracking-[0.2em] text-emerald uppercase">
-            Tableau de bord
-          </p>
-          <h1 className="mt-3 text-hero text-ink">Demandes de diagnostic</h1>
-          <p className="mt-3 max-w-xl text-[15px] text-ink-500">
-            Vue d'ensemble des demandes reçues. Cliquez sur une référence pour ouvrir le ticket
-            complet et mettre à jour le statut.
-          </p>
-        </header>
+      <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 md:px-8 md:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-2xl font-medium tracking-tight text-ink">Tableau de bord</h1>
+          <Link href="/admin/nouveau" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-ink-700">
+            <UserPlus className="h-4 w-4" aria-hidden="true" /> Ajouter un client
+          </Link>
+        </div>
 
-        <section className="mb-10" aria-label="Statistiques">
-          <StatsBar diagnostics={diagnostics} />
-        </section>
+        {/* Sur téléphone : le mois, ce qu'il y a à faire, puis l'origine des clients. */}
+        <div className="grid items-start gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+          <div className="lg:col-span-2">
+            <MonthCard
+              forecast={monthForecast(crm, today)}
+              margin={leftCents(average.price, average.part)}
+              month={monthName(today.slice(0, 7))}
+            />
+          </div>
+          <div className="lg:row-span-2">
+            <TodoCard todos={todoList(crm, today)} />
+          </div>
+          {origins.length > 0 && (
+            <section aria-labelledby="origins-title" className="rounded-2xl border border-ink/10 bg-bone px-5 pb-2 pt-5 md:px-7 lg:col-span-2">
+              <table className="w-full text-sm text-ink">
+                <caption id="origins-title" className="pb-2 text-left text-[15px] font-medium tracking-tight">
+                  D&apos;où viennent vos clients, 30 derniers jours
+                </caption>
+                <thead className="text-xs text-ink-500">
+                  <tr>
+                    <th scope="col" className="py-2 text-left font-normal">Origine</th>
+                    <th scope="col" className="py-2 pl-3 text-right font-normal">Demandes</th>
+                    <th scope="col" className="py-2 pl-3 text-right font-normal">Clients gagnés</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ink/8 border-t border-ink/8">
+                  {origins.map(([origin, { asked, won }]) => (
+                    <tr key={origin}>
+                      <th scope="row" className="break-words py-2.5 text-left font-normal">{origin}</th>
+                      <td className="py-2.5 pl-3 text-right tabular-nums">{asked}</td>
+                      <td className="py-2.5 pl-3 text-right tabular-nums">{won}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </div>
 
-        {origins.length > 0 && (
-          <section className="mb-10 rounded-2xl border border-ink/10 bg-bone p-5 lg:p-6">
-            <h2 className="font-mono text-[10px] tracking-[0.2em] text-ink-400 uppercase">
-              Origine des demandes · 30 derniers jours
-            </h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {origins.map(([origin, count]) => (
-                <li key={origin} className="max-w-full break-words rounded-xl bg-mist/60 px-3 py-1.5 text-sm text-ink">
-                  {origin} : <strong className="font-medium">{count}</strong>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-xs text-ink-400">
-              Les appels ne sont pas comptés : demandez au client comment il vous a connu.
+        <section id="demandes" aria-labelledby="requests-title" className="scroll-mt-32">
+          <h2 id="requests-title" className="text-[15px] font-medium tracking-tight text-ink">
+            Demandes ({crm.requests.length})
+          </h2>
+          <div className="mt-3">
+            <DiagnosticTable diagnostics={crm.requests.slice(0, LISTED)} />
+          </div>
+          {crm.requests.length > LISTED && (
+            <p className="mt-4 text-center text-xs text-ink-500">
+              Les {LISTED} plus récentes. Les autres sont dans <Link href="/admin/clients" className="underline underline-offset-4">Clients</Link>.
             </p>
-          </section>
-        )}
-
-        <section aria-label="Liste des demandes">
-          <DiagnosticTable diagnostics={diagnostics} />
+          )}
         </section>
-
-        {diagnostics.length >= 200 && (
-          <p className="mt-6 text-center text-xs text-ink-400">
-            Affichage des 200 demandes les plus récentes.
-          </p>
-        )}
       </div>
     </>
   );

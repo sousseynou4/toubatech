@@ -13,6 +13,7 @@ interface Diagnostic {
   model: string;
   full_name: string;
   problems: string[];
+  city: string | null;
   source: string | null;
   created_at: string;
 }
@@ -86,7 +87,7 @@ export function DiagnosticTable({ diagnostics }: { diagnostics: Diagnostic[] }) 
                     {DEVICE_LABELS[d.device]} · {d.brand} {d.model}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-ink-400">
-                    {d.full_name} · {timeAgo(d.created_at)}
+                    {[d.full_name, d.city, timeAgo(d.created_at)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-ink-400">Origine : {originLabel(d.source)}</p>
                 </div>
@@ -107,7 +108,7 @@ export function DiagnosticTable({ diagnostics }: { diagnostics: Diagnostic[] }) 
                   </p>
                 </div>
                 <div className="col-span-2 min-w-0">
-                  <p className="truncate text-sm text-ink">{d.full_name}</p>
+                  <p className="truncate text-sm text-ink">{[d.full_name, d.city].filter(Boolean).join(' · ')}</p>
                   <p className="truncate text-[11px] text-ink-400" title={originLabel(d.source)}>
                     Origine : {originLabel(d.source)}
                   </p>

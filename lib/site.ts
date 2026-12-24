@@ -1,3 +1,5 @@
+import { TRAVEL_ZONES } from './deplacement';
+
 /**
  * Identité du site et de l'entreprise : source unique pour les URL canoniques,
  * le sitemap, robots.txt et les données structurées (JSON-LD).
@@ -10,7 +12,7 @@ export const BUSINESS = {
   // Variantes tapées dans Google (en un mot, sans majuscules…)
   alternateNames: ['Toubatech', 'Touba Tech'],
   description:
-    'Atelier de réparation de smartphones, tablettes et PC portables à Lorient : écran, batterie, connecteur de charge, désoxydation, micro-soudure. Reconditionné garanti 12 mois.',
+    "Réparation de téléphones à Lorient, chez vous ou à l'atelier : écran, batterie, connecteur de charge, vitre arrière, désoxydation, micro-soudure. Tablettes et ordinateurs à l'atelier. Garantie 12 mois.",
   telephone: '+33782935666',
   telephoneDisplay: '07 82 93 56 66',
   email: 'contact@toubatech.eu',
@@ -23,7 +25,7 @@ export const BUSINESS = {
     addressRegion: 'Bretagne',
     addressCountry: 'FR',
   },
-  areaServed: ['Lorient', 'Lanester', 'Ploemeur', 'Larmor-Plage', 'Quéven', 'Hennebont', 'Morbihan'],
+  areaServed: [...TRAVEL_ZONES.flatMap((zone) => zone.towns), 'Morbihan'],
   // Fiche Google Business Profile
   sameAs: ['https://g.page/r/CdNcgAeW1Rn7EBM'],
 } as const;

@@ -50,6 +50,8 @@ const config: Config = {
         'h1': ['clamp(1.75rem, 3vw, 2.5rem)', { lineHeight: '1.1', letterSpacing: '-0.025em', fontWeight: '500' }],
         'h2': ['clamp(1.375rem, 2.2vw, 1.75rem)', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '500' }],
       },
+      // Absentes de l'échelle de Tailwind : sans elles, `border-ink/8` et `bg-ink/8` ne donnent rien.
+      opacity: { 8: '0.08', 12: '0.12' },
       spacing: {
         '13': '3.25rem',
         '18': '4.5rem',

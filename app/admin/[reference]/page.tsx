@@ -7,8 +7,11 @@ import { NotesEditor } from '@/components/admin/NotesEditor';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { AiReportCard } from '@/components/admin/AiReportCard';
 import { CustomerMessageComposer } from '@/components/admin/CustomerMessageComposer';
+import { PriceCard } from '@/components/admin/crm/PriceCard';
 import { getServerSupabase } from '@/lib/supabase';
 import { isAiReport } from '@/lib/ai-diagnostic';
+import { partsFor, siteTotalCents, type PartPrice } from '@/lib/crm';
+import { travelLabel } from '@/lib/deplacement';
 import { originLabel } from '@/lib/origin';
 import {
   DEVICE_LABELS,
@@ -27,6 +30,7 @@ interface DiagnosticDetail {
   device: string;
   brand: string;
   model: string;
+  color: string | null;
   problems: string[];
   problem_details: string | null;
   incident: string;
@@ -35,6 +39,11 @@ interface DiagnosticDetail {
   email: string;
   phone: string;
   pickup: string;
+  city: string | null;
+  travel_cents: number | null;
+  price_cents: number | null;
+  part_cost_cents: number | null;
+  part_supplier: string | null;
   preferred_date: string | null;
   preferred_time: string | null;
   consent_given: boolean;
@@ -72,7 +81,7 @@ interface SentMessage {
   created_at: string;
 }
 
-/** null = table absente (migration-suivi.sql pas encore exécutée). */
+/** null = table absente (migration-domicile-suivi.sql pas encore exécutée). */
 async function getMessages(diagnosticId: string): Promise<SentMessage[] | null> {
   const { data, error } = await getServerSupabase()
     .from('diagnostic_messages')
@@ -80,6 +89,16 @@ async function getMessages(diagnosticId: string): Promise<SentMessage[] | null> 
     .eq('diagnostic_id', diagnosticId)
     .order('created_at', { ascending: false });
   return error ? null : (data as SentMessage[]);
+}
+
+/** Pièces relevées pour cette demande. Une lecture impossible n'empêche pas d'ouvrir la fiche. */
+async function getParts(d: DiagnosticDetail): Promise<PartPrice[]> {
+  const { data, error } = await getServerSupabase()
+    .from('part_prices')
+    .select('id, supplier, brand, model, problem, quality, price_cents, checked_on')
+    .eq('brand', d.brand);
+  if (error) console.error('[admin] part prices read failed:', error);
+  return partsFor((data ?? []) as PartPrice[], d.brand, d.model, d.problems);
 }
 
 function formatDateTime(iso: string): string {
@@ -111,7 +130,8 @@ export default async function DiagnosticDetailPage({
     notFound();
   }
   const aiReport = isAiReport(diagnostic.ai_report) ? diagnostic.ai_report : null;
-  const messages = await getMessages(diagnostic.id);
+  const [messages, parts] = await Promise.all([getMessages(diagnostic.id), getParts(diagnostic)]);
+  const hasColor = ['smartphone', 'tablette'].includes(diagnostic.device);
 
   return (
     <>
@@ -142,6 +162,11 @@ export default async function DiagnosticDetailPage({
               {DEVICE_LABELS[diagnostic.device] ?? diagnostic.device} ·{' '}
               {formatDateTime(diagnostic.created_at)}
             </p>
+            {(diagnostic.color || hasColor) && (
+              <p className="mt-1.5 text-sm text-ink">
+                Couleur : {diagnostic.color ?? <span className="text-amber-700">non indiquée, à demander avant de commander la pièce</span>}
+              </p>
+            )}
           </div>
 
           <div className="w-full md:w-72">
@@ -205,6 +230,20 @@ export default async function DiagnosticDetailPage({
               )}
             </Card>
 
+            <Card title="Prix et marge" eyebrowAccent>
+              <PriceCard
+                diagnosticId={diagnostic.id}
+                initial={{
+                  price: diagnostic.price_cents ?? null,
+                  travel: diagnostic.travel_cents ?? null,
+                  part: diagnostic.part_cost_cents ?? null,
+                  supplier: diagnostic.part_supplier ?? '',
+                }}
+                siteTotal={siteTotalCents(diagnostic.brand, diagnostic.model, diagnostic.problems)}
+                parts={parts}
+              />
+            </Card>
+
             <section id="message">
               <Card title="Message au client" eyebrowAccent>
                 <CustomerMessageComposer
@@ -212,8 +251,13 @@ export default async function DiagnosticDetailPage({
                   reference={diagnostic.reference}
                   device={`${diagnostic.brand} ${diagnostic.model}`}
                   email={diagnostic.email}
+                  phone={diagnostic.phone}
                   currentStatus={diagnostic.status}
                   aiDraft={aiReport?.customer_message ?? null}
+                  price={diagnostic.price_cents ?? null}
+                  travel={diagnostic.travel_cents ?? null}
+                  town={diagnostic.pickup === 'domicile' ? diagnostic.city ?? '' : null}
+                  askColor={hasColor && !diagnostic.color}
                 />
                 <div className="mt-8 border-t border-ink/8 pt-6">
                   <p className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">
@@ -221,7 +265,7 @@ export default async function DiagnosticDetailPage({
                   </p>
                   {messages === null ? (
                     <p className="mt-3 text-xs text-ink-400">
-                      Historique pas encore activé : exécutez supabase/migration-suivi.sql dans Supabase › SQL Editor.
+                      Historique pas encore activé : exécutez supabase/migration-domicile-suivi.sql dans Supabase › SQL Editor.
                     </p>
                   ) : messages.length === 0 ? (
                     <p className="mt-3 text-xs text-ink-400">Aucun message envoyé depuis l&apos;admin.</p>
@@ -264,6 +308,9 @@ export default async function DiagnosticDetailPage({
                   <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald" />
                   <p className="text-ink">
                     {PICKUP_LABELS[diagnostic.pickup] ?? diagnostic.pickup}
+                    {diagnostic.city && (
+                      <span className="block text-ink-500">{travelLabel(diagnostic.city, diagnostic.travel_cents)}</span>
+                    )}
                   </p>
                 </div>
                 {diagnostic.preferred_date && (
@@ -296,7 +343,7 @@ export default async function DiagnosticDetailPage({
                 )}
                 <MetaRow
                   label="Consentement RGPD"
-                  value={diagnostic.consent_given ? '✓ Accordé' : '— Non accordé'}
+                  value={diagnostic.consent_given ? '✓ Accordé' : 'Saisi par vous'}
                 />
               </dl>
             </Card>
@@ -375,13 +422,15 @@ function ContactGrid({
     <div className="space-y-3">
       <p className="text-[17px] font-medium tracking-tight text-ink">{fullName}</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        <a
-          href={`mailto:${email}`}
-          className="group inline-flex items-center gap-2 rounded-lg bg-mist/40 px-3 py-2 text-sm text-ink-600 transition-colors hover:bg-mist hover:text-ink"
-        >
-          <Mail className="h-3.5 w-3.5 text-ink-400 group-hover:text-emerald" />
-          <span className="truncate font-mono text-[13px]">{email}</span>
-        </a>
+        {email && (
+          <a
+            href={`mailto:${email}`}
+            className="group inline-flex items-center gap-2 rounded-lg bg-mist/40 px-3 py-2 text-sm text-ink-600 transition-colors hover:bg-mist hover:text-ink"
+          >
+            <Mail className="h-3.5 w-3.5 text-ink-400 group-hover:text-emerald" />
+            <span className="truncate font-mono text-[13px]">{email}</span>
+          </a>
+        )}
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
           className="group inline-flex items-center gap-2 rounded-lg bg-mist/40 px-3 py-2 text-sm text-ink-600 transition-colors hover:bg-mist hover:text-ink"

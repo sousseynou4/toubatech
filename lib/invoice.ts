@@ -72,9 +72,14 @@ export function eurosToCents(input: string): number {
   return Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
 
+/** 12950 → « 129,50 », pour remplir un champ */
+export function centsToInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', ',');
+}
+
 /** Montant exact au centime (ex. 47950 → « 479,50 € »), pour les factures. */
 export function formatEuros(cents: number): string {
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cents / 100 || 0); // jamais « -0,00 € »
 }
 
 /** "2026-11-19" → « 19/11/2026 » sans décalage de fuseau. */

@@ -9,6 +9,7 @@ import { BUSINESS } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const NAV = [
+  { href: '/reparation-a-domicile', label: 'À domicile' },
   { href: '/reparation', label: 'Réparation' },
   { href: '/boutique', label: 'Boutique' },
   { href: '/pieces-detachees', label: 'Pièces détachées' },
@@ -43,12 +44,12 @@ export function Header() {
           aria-label="TOUBA TECH — accueil"
         >
           <Logo />
-          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-400 hidden sm:inline">
+          <span className="hidden font-mono text-[11px] tracking-[0.2em] text-ink-400 sm:inline xl:hidden">
             LORIENT · MORBIHAN
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+        <nav className="hidden items-center gap-1 whitespace-nowrap xl:flex" aria-label="Navigation principale">
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -82,7 +83,7 @@ export function Header() {
 
           <button
             onClick={() => setOpen(!open)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 text-ink md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 text-ink xl:hidden"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={open}
           >
@@ -92,7 +93,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-ink/8 bg-bone md:hidden">
+        <div className="border-t border-ink/8 bg-bone xl:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col px-5 py-4" aria-label="Navigation mobile">
             {NAV.map((item) => (
               <Link

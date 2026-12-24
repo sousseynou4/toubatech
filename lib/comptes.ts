@@ -90,3 +90,9 @@ export function cashTotals(movements: Movement[], period: string) {
   }
   return { income, expense, left: income - expense };
 }
+
+/** « 2026-12 » → « Décembre 2026 » */
+export function monthName(month: string, withYear = true): string {
+  const name = new Intl.DateTimeFormat('fr-FR', { month: 'long', ...(withYear && { year: 'numeric' }), timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}

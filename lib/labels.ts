@@ -1,3 +1,5 @@
+import { HOME_DELAY } from './deplacement';
+
 /**
  * Server-safe label dictionary.
  * Used to render French labels in emails and back-office views,
@@ -13,6 +15,7 @@ export const DEVICE_LABELS: Record<string, string> = {
 
 export const PROBLEM_LABELS: Record<string, string> = {
   ecran: 'Écran cassé',
+  'vitre-arriere': 'Vitre arrière cassée',
   batterie: 'Batterie faible',
   charge: 'Connecteur de charge',
   oxydation: 'Oxydation / contact eau',
@@ -31,7 +34,7 @@ export const INCIDENT_LABELS: Record<string, string> = {
 export const PICKUP_LABELS: Record<string, string> = {
   siege: 'Au siège à Lorient',
   'point-relais': 'Point relais Morbihan',
-  domicile: 'Déplacement à domicile',
+  domicile: 'À domicile',
 };
 
 export const PICKUP_DESCRIPTIONS: Record<string, string> = {
@@ -39,8 +42,7 @@ export const PICKUP_DESCRIPTIONS: Record<string, string> = {
     "Vous pourrez déposer votre appareil directement à notre siège à Lorient, sans rendez-vous nécessaire.",
   'point-relais':
     'Notre réseau de points relais partenaires couvre tout le Morbihan. Nous vous communiquerons l\'adresse la plus proche.',
-  domicile:
-    'Un technicien se déplacera à votre domicile dans le Morbihan. Des frais de déplacement peuvent s\'appliquer selon la distance.',
+  domicile: `Dès que vous acceptez le prix, le technicien vient chez vous ${HOME_DELAY}, du lundi au samedi.`,
 };
 
 export const TIME_LABELS: Record<string, string> = {

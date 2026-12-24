@@ -31,7 +31,8 @@ export default function PolitiqueConfidentialitePage() {
       <ul>
         <li>
           <strong>Demande de diagnostic :</strong> nom, adresse e-mail, téléphone, type d'appareil,
-          marque, modèle, description de la panne et mode de prise en charge. Nous enregistrons
+          marque, modèle, couleur, description de la panne, mode de prise en charge et, pour une
+          réparation à domicile, votre commune puis votre adresse. Nous enregistrons
           aussi l'adresse IP et le type de navigateur utilisés pour envoyer la demande, afin de
           prévenir les abus, et la provenance de votre visite (publicité, moteur de recherche ou
           site qui vous a conduit ici).

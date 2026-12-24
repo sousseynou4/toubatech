@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { LegalLayout } from '@/components/legal/LegalLayout';
 import { MediationNotice } from '@/components/legal/MediationNotice';
+import { TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS, LEGAL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -283,6 +284,43 @@ export default function CGVPage() {
       <p>
         Les données collectées lors d'une commande ou d'une demande de diagnostic sont traitées
         conformément à la <a href="/politique-confidentialite">politique de confidentialité</a>.
+      </p>
+
+      <h2>Article 12 — Réparation à domicile</h2>
+      <p>
+        TOUBA TECH répare les téléphones au domicile du Client (écran, batterie, connecteur de
+        charge), du lundi au samedi. Les frais de déplacement s'ajoutent au prix de la réparation :
+      </p>
+      <ul>
+        {TRAVEL_ZONES.map((zone) => (
+          <li key={zone.euros}>
+            <strong>{zone.euros} € :</strong> {zone.towns.join(', ')} ;
+          </li>
+        ))}
+        <li>autres communes : montant indiqué dans le devis.</li>
+      </ul>
+      <p>
+        Le Client accepte par écrit (e-mail ou SMS), avant la visite, le prix de la réparation et
+        celui du déplacement. Cette acceptation vaut commande avec obligation de paiement ; le
+        contrat est conclu à distance. Si la pièce doit être commandée, la date de la visite est
+        donnée au Client avant son accord. Le prix est payé une fois l'appareil réparé et testé.
+      </p>
+      <p>
+        En demandant une visite avant la fin du délai de rétractation de 14 jours, le Client
+        demande expressément l'exécution immédiate de la réparation et reconnaît perdre son droit
+        de rétractation une fois celle-ci pleinement exécutée. S'il se rétracte après le début de
+        la réparation et avant sa fin, il paie la part déjà fournie (article L.221-25 du Code de la
+        consommation).
+      </p>
+      <p>
+        Toute réparation supplémentaire décidée pendant la visite fait l'objet d'un contrat
+        distinct, conclu hors établissement : le Client dispose de 14 jours pour se rétracter et
+        aucun paiement n'est reçu avant l'expiration d'un délai de 7 jours (article L.221-10 du
+        Code de la consommation).
+      </p>
+      <p>
+        Si la réparation se révèle impossible sur place, seuls les frais de déplacement sont dus.
+        L'appareil n'est emporté à l'atelier qu'avec l'accord du Client et sur un nouveau devis.
       </p>
     </LegalLayout>
   );

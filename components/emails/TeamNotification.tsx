@@ -4,6 +4,7 @@ import {
   Head,
   Hr,
   Html,
+  Link,
   Preview,
   Section,
   Text,
@@ -16,6 +17,8 @@ import {
   PICKUP_LABELS,
 } from '@/lib/labels';
 import { originLabel } from '@/lib/origin';
+import { travelLabel } from '@/lib/deplacement';
+import { SITE_URL } from '@/lib/site';
 
 interface TeamNotificationEmailProps {
   reference: string;
@@ -25,11 +28,13 @@ interface TeamNotificationEmailProps {
   device: string;
   brand: string;
   model: string;
+  color?: string;
   problems: string[];
   problemDetails?: string;
   incident: string;
   incidentDetails?: string;
   pickup: string;
+  city?: string;
   preferredDate?: string;
   preferredTime?: string;
   source?: string;
@@ -54,11 +59,13 @@ export default function TeamNotificationEmail({
   device = 'smartphone',
   brand = 'Apple',
   model = 'iPhone 13',
+  color = '',
   problems = [],
   problemDetails = '',
   incident = 'aucun',
   incidentDetails = '',
   pickup = 'siege',
+  city = '',
   preferredDate = '',
   preferredTime = '',
   source = '',
@@ -153,7 +160,8 @@ export default function TeamNotificationEmail({
               <DataRow label="Client" value={fullName} />
               <DataRow label="Email" value={email} mono />
               <DataRow label="Téléphone" value={phone} mono />
-              <DataRow label="Prise en charge" value={PICKUP_LABELS[pickup]} />
+              {color && <DataRow label="Couleur" value={color} />}
+              <DataRow label="Prise en charge" value={[PICKUP_LABELS[pickup], city && travelLabel(city)].filter(Boolean).join(' · ')} />
               {(preferredDate || preferredTime) && (
                 <DataRow
                   label="Créneau"
@@ -245,7 +253,9 @@ export default function TeamNotificationEmail({
                   textAlign: 'center' as const,
                 }}
               >
-                Consulter dans Supabase · Répondre à <strong>{email}</strong>
+                <Link href={`${SITE_URL}/admin/${reference}`} style={{ color: BRAND.ink, textDecoration: 'underline' }}>
+                  Ouvrir la demande et envoyer le prix
+                </Link>
               </Text>
             </Section>
           </Container>

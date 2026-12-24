@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Trash2 } from 'lucide-react';
 
-export function DeleteEntryButton({ id, name }: { id: string; name: string }) {
+export function DeleteEntryButton({ url, name }: { url: string; name: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   async function remove() {
     if (!window.confirm(`Supprimer « ${name} » ?\nCette ligne ne pourra pas être récupérée.`)) return;
     setBusy(true);
-    const json = await fetch(`/api/admin/cash-entries/${id}`, { method: 'DELETE' })
+    const json = await fetch(url, { method: 'DELETE' })
       .then((r) => r.json())
       .catch(() => ({}));
     setBusy(false);

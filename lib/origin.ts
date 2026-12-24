@@ -26,8 +26,21 @@ export function visitOrigin(): string {
   return (origin ??= readOrigin(window.location.search, document.referrer, window.location.hostname));
 }
 
+/** Origines à cocher pour un appel ou un passage à l'atelier. Mêmes mots que le suivi automatique quand il existe. */
+export const MANUAL_ORIGINS = [
+  { value: 'google', label: 'Google' },
+  { value: 'Publicité Facebook ou Instagram', label: 'Publicité Facebook ou Instagram' },
+  { value: 'tiktok', label: 'TikTok' },
+  { value: 'Bouche-à-oreille', label: 'Bouche-à-oreille' },
+  { value: 'Déjà client', label: 'Déjà client' },
+  { value: "Passage devant l'atelier", label: "Passage devant l'atelier" },
+  { value: 'Autre', label: 'Autre' },
+];
+
 /** Les demandes d'avant le suivi portent « web » : leur origine n'est pas connue. */
 export function originLabel(source: string | null): string {
   if (source === 'direct') return 'Accès direct';
-  return !source || source === 'web' ? 'Inconnue' : source;
+  if (!source || source === 'web') return 'Inconnue';
+  const label = source.replace('meta / paid_social', 'Publicité Facebook ou Instagram'); // utm_source / utm_medium des pubs Meta
+  return label[0].toUpperCase() + label.slice(1);
 }

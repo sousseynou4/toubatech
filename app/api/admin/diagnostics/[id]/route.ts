@@ -7,22 +7,35 @@ export const runtime = 'nodejs';
 
 /**
  * PATCH /api/admin/diagnostics/[id]
- * Body: { status?: DiagnosticStatus, technicianNotes?: string }
+ * Body: { status?, technicianNotes?, priceCents?, travelCents?, partCostCents?, partSupplier? }
  *
  * Protected by middleware (matches /api/admin/diagnostics/:path*).
  *
  * Only specific fields are updateable — anything else in the payload
  * is silently ignored (defense-in-depth against mass-assignment).
  */
+const cents = z.number().int().min(0).max(10_000_000).nullable().optional();
 const updateSchema = z
   .object({
     status: z.enum(STATUS_ORDER as [string, ...string[]]).optional(),
     technicianNotes: z.string().max(5000).optional(),
+    priceCents: cents,
+    travelCents: cents,
+    partCostCents: cents,
+    partSupplier: z.string().trim().max(120).nullable().optional(),
   })
-  .refine(
-    (data) => data.status !== undefined || data.technicianNotes !== undefined,
-    { message: 'At least one field must be provided' }
-  );
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: 'At least one field must be provided',
+  });
+
+const COLUMNS = {
+  status: 'status',
+  technicianNotes: 'technician_notes',
+  priceCents: 'price_cents',
+  travelCents: 'travel_cents',
+  partCostCents: 'part_cost_cents',
+  partSupplier: 'part_supplier',
+} as const;
 
 export async function PATCH(
   request: NextRequest,
@@ -49,13 +62,11 @@ export async function PATCH(
   }
 
   const supabase = getServerSupabase();
-  const updatePayload: Record<string, unknown> = {};
-  if (parsed.data.status !== undefined) {
-    updatePayload.status = parsed.data.status;
-  }
-  if (parsed.data.technicianNotes !== undefined) {
-    updatePayload.technician_notes = parsed.data.technicianNotes;
-  }
+  const updatePayload = Object.fromEntries(
+    Object.entries(parsed.data)
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => [COLUMNS[key as keyof typeof COLUMNS], value])
+  );
 
   const { data, error } = await supabase
     .from('diagnostics')

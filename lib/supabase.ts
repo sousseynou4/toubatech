@@ -30,3 +30,16 @@ export function getServerSupabase() {
     }
   );
 }
+
+const PAGE = 1000;
+
+/** Supabase renvoie au plus 1000 lignes par lecture : sans cette boucle, les totaux seraient faux sans prévenir. */
+export async function readAll<T>(read: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const { data, error } = await read(rows.length, rows.length + PAGE - 1);
+    if (error) throw error;
+    rows.push(...((data ?? []) as T[]));
+    if ((data ?? []).length < PAGE) return rows;
+  }
+}

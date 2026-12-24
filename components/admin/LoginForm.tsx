@@ -7,7 +7,9 @@ import { Lock, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react';
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirect') || '/admin';
+  // Seulement une page de l'admin : un lien piégé pourrait sinon envoyer ailleurs après la connexion.
+  const asked = searchParams.get('redirect');
+  const redirectTo = asked?.startsWith('/admin') ? asked : '/admin';
   const configError = searchParams.get('error') === 'server_config';
 
   const [password, setPassword] = useState('');

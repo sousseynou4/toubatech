@@ -3,33 +3,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { CashEntryForm } from '@/components/admin/comptes/CashEntryForm';
 import { DeleteEntryButton } from '@/components/admin/comptes/DeleteEntryButton';
-import { getServerSupabase } from '@/lib/supabase';
+import { getServerSupabase, readAll } from '@/lib/supabase';
 import { formatDateFr, formatEuros, todayParis } from '@/lib/invoice';
-import { cashMovements, cashTotals, type CashEntryRow, type InvoiceForCash } from '@/lib/comptes';
+import { cashMovements, cashTotals, monthName, type CashEntryRow, type InvoiceForCash } from '@/lib/comptes';
 
 export const metadata = { title: 'Comptes — Admin TOUBA TECH' };
-
-const PAGE = 1000;
-
-/** Supabase renvoie au plus 1000 lignes par lecture : sans cette boucle, les totaux seraient faux sans prévenir. */
-async function readAll<T>(read: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
-  const rows: T[] = [];
-  for (;;) {
-    const { data, error } = await read(rows.length, rows.length + PAGE - 1);
-    if (error) throw error;
-    rows.push(...((data ?? []) as T[]));
-    if ((data ?? []).length < PAGE) return rows;
-  }
-}
 
 function shiftMonth(month: string, by: number): string {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
-}
-
-function monthName(month: string, withYear = true): string {
-  const name = new Intl.DateTimeFormat('fr-FR', { month: 'long', ...(withYear && { year: 'numeric' }), timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
-  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 export default async function AccountsPage({ searchParams }: { searchParams: { mois?: string } }) {
@@ -155,7 +137,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: { m
                     <span className={`whitespace-nowrap font-mono text-sm ${signed > 0 ? 'text-emerald-600' : 'text-ink'}`}>
                       {signed > 0 ? '+' : ''}{formatEuros(signed)}
                     </span>
-                    {m.entryId ? <DeleteEntryButton id={m.entryId} name={`${m.label}, ${formatEuros(m.cents)}`} /> : <span className="w-9" />}
+                    {m.entryId ? <DeleteEntryButton url={`/api/admin/cash-entries/${m.entryId}`} name={`${m.label}, ${formatEuros(m.cents)}`} /> : <span className="w-9" />}
                   </li>
                 );
               })}

@@ -3,6 +3,7 @@ import { MapPin, Mail, Phone, Clock } from 'lucide-react';
 import { BUSINESS, FULL_ADDRESS } from '@/lib/site';
 
 const SERVICES = [
+  { href: '/reparation-a-domicile', label: 'Réparation à domicile' },
   { href: '/reparation', label: 'Réparation smartphone' },
   { href: '/boutique', label: 'Boutique reconditionné' },
   { href: '/pieces-detachees', label: 'Pièces détachées' },

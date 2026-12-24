@@ -4,7 +4,7 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { InvoiceForm, type InvoicePrefill } from '@/components/admin/invoices/InvoiceForm';
 import { getServerSupabase } from '@/lib/supabase';
 import { DEVICE_LABELS, PROBLEM_LABELS } from '@/lib/labels';
-import { todayParis } from '@/lib/invoice';
+import { centsToInput, todayParis } from '@/lib/invoice';
 
 export const metadata = { title: 'Nouvelle facture — Admin TOUBA TECH' };
 
@@ -13,21 +13,24 @@ async function prefillFromDiagnostic(reference?: string): Promise<InvoicePrefill
   if (!reference) return {};
   const { data: d } = await getServerSupabase()
     .from('diagnostics')
-    .select('reference, device, brand, model, problems, full_name, email, phone')
+    .select('reference, device, brand, model, problems, full_name, email, phone, city, price_cents, travel_cents')
     .eq('reference', reference)
     .single();
   if (!d) return {};
   const device = `${d.brand} ${d.model}`;
+  const line = (repair: string, price: string) => ({ description: `${repair} — ${device} (pièce et main-d'œuvre)`, price });
+  const repairs = (d.problems as string[]).map((p) => PROBLEM_LABELS[p] ?? p);
   return {
     customer_name: d.full_name,
     customer_email: d.email,
     customer_phone: d.phone,
     device: `${DEVICE_LABELS[d.device] ?? d.device} ${device}`,
     diagnostic_reference: d.reference,
-    lines: (d.problems as string[]).map((p) => ({
-      description: `${PROBLEM_LABELS[p] ?? p} — ${device} (pièce et main-d'œuvre)`,
-      price: '',
-    })),
+    lines: [
+      // Prix annoncé pour toute la demande : une seule ligne.
+      ...(d.price_cents === null ? repairs.map((r) => line(r, '')) : [line(repairs.join(' + '), centsToInput(d.price_cents))]),
+      ...(d.travel_cents ? [{ description: `Déplacement à ${d.city}`, price: centsToInput(d.travel_cents) }] : []),
+    ],
   };
 }
 

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { getServerSupabase } from '@/lib/supabase';
 import { analyzeDiagnostic, type DiagnosticForAi, type PartForAi } from '@/lib/ai-diagnostic';
+import { partsFor, type PartPrice } from '@/lib/crm';
 
 export const runtime = 'nodejs';
 // shortcut: 60 s = plafond du plan Vercel Hobby sans Fluid ; l'analyse prend ~15-40 s. Passer en tâche de fond si ça déborde.
@@ -25,7 +26,7 @@ export async function POST(_request: NextRequest, { params }: { params: { id: st
   const supabase = getServerSupabase();
   const { data: d } = await supabase
     .from('diagnostics')
-    .select('reference, device, brand, model, problems, problem_details, incident, incident_details, pickup, technician_notes')
+    .select('reference, device, brand, model, color, problems, problem_details, incident, incident_details, pickup, city, travel_cents, technician_notes')
     .eq('id', params.id)
     .maybeSingle();
   if (!d) return NextResponse.json({ error: 'Dossier introuvable.' }, { status: 404 });
@@ -38,9 +39,14 @@ export async function POST(_request: NextRequest, { params }: { params: { id: st
     .ilike('device_model', `%${d.model}%`)
     .limit(20);
 
+  const { data: costs } = await supabase
+    .from('part_prices')
+    .select('id, supplier, brand, model, problem, quality, price_cents, checked_on')
+    .eq('brand', d.brand);
+
   let report;
   try {
-    report = await analyzeDiagnostic(d as DiagnosticForAi, (parts ?? []) as PartForAi[]);
+    report = await analyzeDiagnostic(d as DiagnosticForAi, (parts ?? []) as PartForAi[], partsFor((costs ?? []) as PartPrice[], d.brand, d.model, d.problems));
   } catch (err) {
     console.error('[admin/ai] analysis failed:', err);
     let msg = err instanceof Error ? err.message : 'erreur inconnue';

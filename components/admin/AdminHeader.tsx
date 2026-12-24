@@ -1,6 +1,15 @@
 import Link from 'next/link';
 import { LogoutButton } from './LogoutButton';
 
+const NAV = [
+  { href: '/admin', label: 'Tableau de bord' },
+  { href: '/admin/clients', label: 'Clients' },
+  { href: '/admin/factures', label: 'Factures' },
+  { href: '/admin/comptes', label: 'Comptes' },
+  { href: '/admin/previsions', label: 'Prévisions' },
+  { href: '/admin/prix-pieces', label: 'Prix des pièces' },
+];
+
 export function AdminHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/8 bg-bone/90 backdrop-blur-xl">
@@ -29,22 +38,28 @@ export function AdminHeader() {
         </div>
 
         <div className="flex items-center gap-3">
-          <nav className="flex items-center gap-4 text-sm text-ink-500" aria-label="Console admin">
-            <Link href="/admin" className="transition-colors hover:text-ink">Demandes</Link>
-            <Link href="/admin/factures" className="transition-colors hover:text-ink">Factures</Link>
-            <Link href="/admin/comptes" className="transition-colors hover:text-ink">Comptes</Link>
-          </nav>
           <Link
             href="/"
             target="_blank"
             rel="noopener"
-            className="hidden text-xs text-ink-500 transition-colors hover:text-ink sm:inline"
+            className="text-xs text-ink-500 transition-colors hover:text-ink"
           >
             Voir le site ↗
           </Link>
           <LogoutButton />
         </div>
       </div>
+      <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 pb-2 md:px-6" aria-label="Console admin">
+        {NAV.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="whitespace-nowrap rounded-full px-3 py-2 text-sm text-ink-600 transition-colors hover:bg-ink/5 hover:text-ink"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -20,6 +20,7 @@ export const BRAND_CATALOG: Record<DeviceType, string[]> = {
 
 export const PROBLEM_OPTIONS = [
   { key: 'ecran', label: 'Écran cassé' },
+  { key: 'vitre-arriere', label: 'Vitre arrière cassée' },
   { key: 'batterie', label: 'Batterie faible' },
   { key: 'charge', label: 'Ne charge plus' },
   { key: 'oxydation', label: "Contact avec l'eau" },
@@ -27,6 +28,9 @@ export const PROBLEM_OPTIONS = [
   { key: 'logiciel', label: 'Problème logiciel' },
   { key: 'autre', label: 'Autre panne' },
 ];
+
+/** Suggestions seulement : le client peut écrire « Bleu Pacifique ». */
+export const COLORS = ['Noir', 'Blanc', 'Bleu', 'Rouge', 'Vert', 'Rose', 'Violet', 'Jaune', 'Or', 'Argent', 'Gris', 'Titane'];
 
 export const INCIDENT_OPTIONS = [
   { key: 'aucun', label: 'Rien de particulier' },
@@ -36,7 +40,7 @@ export const INCIDENT_OPTIONS = [
 ];
 
 export const PICKUP_OPTIONS = [
+  { key: 'domicile', label: 'Chez moi' },
   { key: 'siege', label: "À l'atelier de Lorient" },
   { key: 'point-relais', label: 'En point relais' },
-  { key: 'domicile', label: 'À domicile' },
 ];

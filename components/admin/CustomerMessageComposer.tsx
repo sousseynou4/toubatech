@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send, Loader2, AlertCircle, Check } from 'lucide-react';
+import { HOME_DELAY } from '@/lib/deplacement';
+import { formatEuros } from '@/lib/invoice';
 import { STATUS_LABELS, STATUS_ORDER, type DiagnosticStatus } from '@/lib/labels';
 
 interface Template {
@@ -12,18 +14,43 @@ interface Template {
   status?: DiagnosticStatus;
 }
 
-function templates(reference: string, device: string, aiDraft: string | null): Template[] {
+interface TemplateData {
+  reference: string;
+  device: string;
+  aiDraft: string | null;
+  price: number | null;
+  travel: number | null;
+  town: string | null; // null : la réparation ne se fait pas chez le client
+  askColor: boolean;
+}
+
+const euros = (cents: number | null) => (cents === null ? '… €' : formatEuros(cents));
+
+/**
+ * Devis à domicile : l'accord écrit AVANT la visite permet d'être payé sur place. Signé chez le client,
+ * le contrat interdirait tout paiement pendant 7 jours (justice.fr, « Démarchage à domicile »).
+ */
+function homeQuote({ device, price, travel, town }: TemplateData): string {
+  const total = price === null || travel === null ? null : price + travel;
+  return `Votre ${device} peut être réparé chez vous.\n\nRéparation : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois\nDéplacement${town ? ` (${town})` : ''} : ${euros(travel)}\nTotal : ${euros(total)}, à payer une fois l'appareil réparé\n\nPour accepter, répondez « J'accepte » à ce message, avec votre adresse et un moment où vous êtes chez vous. Le technicien vient ${HOME_DELAY}, du lundi au samedi. Si la pièce doit être commandée, nous vous donnons la date avant de venir.\n\nVotre réponse « J'accepte » vaut commande avec obligation de paiement, aux conditions de toubatech.eu/cgv. Vous demandez la réparation sans attendre la fin du délai de rétractation de 14 jours, et vous reconnaissez perdre ce droit une fois la réparation terminée.\n\nÀ bientôt,\nL'équipe TOUBA TECH`;
+}
+
+function templates(data: TemplateData): Template[] {
+  const { reference, device, aiDraft, price, town, askColor } = data;
   const list: Template[] = [
     {
       label: 'Devis',
       status: 'quoted',
       subject: `Votre devis · ${reference}`,
-      body: `Nous avons étudié votre demande concernant votre ${device}.\n\nPré-diagnostic : …\nTarif proposé : … €, pièce et main-d'œuvre, garantie 12 mois.\n\nLe prix définitif vous est confirmé après examen de l'appareil, et nous n'intervenons jamais sans votre accord. Répondez simplement à cet email pour valider : nous conviendrons ensemble du rendez-vous.\n\nÀ bientôt,\nL'équipe TOUBA TECH`,
+      body:
+        town !== null
+          ? homeQuote(data)
+          : `Nous avons étudié votre demande concernant votre ${device}.\n\nPré-diagnostic : …\nTarif proposé : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois.\n\nLe prix définitif vous est confirmé après examen de l'appareil, et nous n'intervenons jamais sans votre accord. Répondez simplement à ce message pour valider : nous conviendrons ensemble du rendez-vous.\n\nÀ bientôt,\nL'équipe TOUBA TECH`,
     },
     {
-      label: 'Question',
+      label: askColor ? 'Demander la couleur' : 'Question',
       subject: `Une précision sur votre demande · ${reference}`,
-      body: `Pour vous proposer un prix juste pour votre ${device}, nous avons besoin d'une précision :\n\n…\n\nRépondez simplement à cet email. Merci !\n\nL'équipe TOUBA TECH`,
+      body: `Pour vous proposer un prix juste pour votre ${device}, nous avons besoin d'une précision :\n\n${askColor ? 'De quelle couleur est-il ? La pièce à commander en dépend.' : '…'}\n\nRépondez simplement à ce message. Merci !\n\nL'équipe TOUBA TECH`,
     },
     {
       label: 'Réparation en cours',
@@ -42,22 +69,20 @@ function templates(reference: string, device: string, aiDraft: string | null): T
   return list;
 }
 
-/** Écrire au client depuis la fiche : email aux couleurs du site + mise à jour du statut. */
+/** Écrire au client depuis la fiche : email aux couleurs du site + mise à jour du statut, ou SMS s'il n'a pas donné d'email. */
 export function CustomerMessageComposer({
   diagnosticId,
-  reference,
-  device,
   email,
+  phone,
   currentStatus,
-  aiDraft,
+  ...data
 }: {
   diagnosticId: string;
-  reference: string;
-  device: string;
   email: string;
+  phone: string;
   currentStatus: DiagnosticStatus;
-  aiDraft: string | null;
-}) {
+} & TemplateData) {
+  const { reference } = data;
   const router = useRouter();
   const [subject, setSubject] = useState(`Votre demande ${reference}`);
   const [body, setBody] = useState('');
@@ -100,7 +125,7 @@ export function CustomerMessageComposer({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {templates(reference, device, aiDraft).map((t) => (
+        {templates(data).map((t) => (
           <button
             key={t.label}
             type="button"
@@ -112,10 +137,12 @@ export function CustomerMessageComposer({
         ))}
       </div>
 
-      <label className="block">
-        <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">Objet</span>
-        <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150} className={`mt-1.5 ${field}`} />
-      </label>
+      {email && (
+        <label className="block">
+          <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">Objet</span>
+          <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150} className={`mt-1.5 ${field}`} />
+        </label>
+      )}
 
       <label className="block">
         <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">Message (après « Bonjour {'<prénom>'}, »)</span>
@@ -129,28 +156,38 @@ export function CustomerMessageComposer({
         />
       </label>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <label className="block sm:w-64">
-          <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">Statut du dossier après envoi</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value as DiagnosticStatus)} className={`mt-1.5 ${field}`}>
-            {STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-                {s === currentStatus ? ' (actuel)' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          onClick={send}
-          disabled={sending || subject.trim().length < 3 || body.trim().length < 10}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm text-bone transition-colors hover:bg-ink-700 disabled:opacity-50"
+      {email ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <label className="block sm:w-64">
+            <span className="font-mono text-[10px] tracking-[0.18em] text-ink-400 uppercase">Statut du dossier après envoi</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value as DiagnosticStatus)} className={`mt-1.5 ${field}`}>
+              {STATUS_ORDER.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                  {s === currentStatus ? ' (actuel)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={send}
+            disabled={sending || subject.trim().length < 3 || body.trim().length < 10}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm text-bone transition-colors hover:bg-ink-700 disabled:opacity-50"
+          >
+            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            Envoyer au client
+          </button>
+        </div>
+      ) : (
+        <a
+          // « ?& » : iPhone attend « & », Android attend « ? »
+          href={`sms:${phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(`Bonjour,\n\n${body}`)}`}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm text-bone transition-colors hover:bg-ink-700"
         >
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          Envoyer au client
-        </button>
-      </div>
+          <Send className="h-4 w-4" aria-hidden="true" /> Envoyer par SMS
+        </a>
+      )}
 
       {result && (
         <p
@@ -163,9 +200,10 @@ export function CustomerMessageComposer({
         </p>
       )}
 
-      <p className="text-[11px] leading-relaxed text-ink-400">
-        Le client reçoit un email aux couleurs de TOUBA TECH : logo, référence du dossier, appareil, avancement de la réparation et vos
-        coordonnées. Il peut répondre directement à l&apos;email.
+      <p className="text-xs leading-relaxed text-ink-500">
+        {email
+          ? "Le client reçoit un email aux couleurs de TOUBA TECH : logo, référence du dossier, appareil, avancement de la réparation et vos coordonnées. Il peut répondre directement à l'email."
+          : "Ce client n'a pas donné d'email. Le bouton ouvre le message dans les SMS de votre téléphone ; changez ensuite le statut en haut de la page."}
       </p>
     </div>
   );

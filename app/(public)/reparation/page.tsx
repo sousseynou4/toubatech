@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
+import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM } from '@/lib/deplacement';
 import { BUSINESS, SITE_URL } from '@/lib/site';
 import { FAQAccordion } from './FAQAccordion';
 import { SERVICES, PRICING, OFFER, PROCESS_STEPS, FAQ, type RepairService } from './data';
@@ -24,7 +25,7 @@ import { SERVICES, PRICING, OFFER, PROCESS_STEPS, FAQ, type RepairService } from
 export const metadata: Metadata = {
   title: 'Réparation smartphone, tablette & ordinateur à Lorient — Morbihan',
   description:
-    "Réparation experte de smartphones, tablettes et ordinateurs à Lorient et dans tout le Morbihan : écran cassé, batterie, micro-soudure, désoxydation, récupération de données. Diagnostic gratuit, garantie 12 mois, déplacement à domicile.",
+    "Réparation de smartphones, tablettes et ordinateurs à Lorient, à l'atelier ou chez vous : écran cassé, batterie, micro-soudure, désoxydation, récupération de données. Diagnostic gratuit, garantie 12 mois.",
   alternates: { canonical: '/reparation' },
   openGraph: {
     title: 'Réparation experte à Lorient & Morbihan — TOUBA TECH',
@@ -127,7 +128,7 @@ function HighlightCard() {
     { icon: Clock, label: 'Diagnostic sous 24h ouvrées' },
     { icon: ShieldCheck, label: 'Garantie 12 mois pièces & main-d\'œuvre' },
     { icon: MapPin, label: 'Atelier à Lorient · Morbihan' },
-    { icon: Truck, label: 'Déplacement à domicile possible' },
+    { icon: Truck, label: `Chez vous ${HOME_DELAY}, dès ${TRAVEL_FROM} €` },
   ];
   return (
     <div className="relative overflow-hidden rounded-3xl border border-ink/10 bg-bone p-7 shadow-soft md:p-8">
@@ -397,22 +398,22 @@ function PriceCard({ catalog }: { catalog: typeof PRICING[number] }) {
 function Coverage() {
   const zones = [
     {
+      title: 'Chez vous',
+      description: `Le technicien vient ${HOME_DELAY} pour l'écran, la batterie ou le connecteur de charge, à Lorient et dans ${OTHER_TOWNS} communes autour.`,
+      tag: `Dès ${TRAVEL_FROM} €`,
+      href: '/reparation-a-domicile',
+    },
+    {
       title: 'Au siège à Lorient',
       description:
         'Dépôt direct dans notre atelier en centre-ville, sans rendez-vous pour les réparations courantes. Stationnement à proximité.',
-      tag: 'Recommandé',
+      tag: 'Sans frais',
     },
     {
       title: 'Points relais Morbihan',
       description:
         'Réseau de points de dépôt partenaires à Vannes, Quimperlé, Pontivy, Auray, Hennebont et plus. Idéal si Lorient est loin de chez vous.',
       tag: 'Pratique',
-    },
-    {
-      title: 'Déplacement à domicile',
-      description:
-        "Un technicien se déplace dans tout le Morbihan pour les particuliers à mobilité réduite ou les professionnels souhaitant éviter une coupure d'activité.",
-      tag: 'Sur devis',
     },
   ];
   return (
@@ -470,6 +471,11 @@ function Coverage() {
               <p className="mt-3 text-[14px] leading-relaxed text-ink-500">
                 {zone.description}
               </p>
+              {zone.href && (
+                <Link href={zone.href} className="mt-3 inline-block text-sm text-ink underline underline-offset-4">
+                  Voir mon prix total
+                </Link>
+              )}
             </div>
           ))}
         </div>

@@ -21,6 +21,8 @@ import {
   PICKUP_DESCRIPTIONS,
   TIME_LABELS,
 } from '@/lib/labels';
+import { travelLabel } from '@/lib/deplacement';
+import { BUSINESS } from '@/lib/site';
 
 interface DiagnosticConfirmationEmailProps {
   reference: string;
@@ -28,11 +30,13 @@ interface DiagnosticConfirmationEmailProps {
   device: string;
   brand: string;
   model: string;
+  color?: string;
   problems: string[];
   problemDetails?: string;
   incident: string;
   incidentDetails?: string;
   pickup: string;
+  city?: string;
   preferredDate?: string;
   preferredTime?: string;
 }
@@ -56,14 +60,29 @@ export default function DiagnosticConfirmationEmail({
   device = 'smartphone',
   brand = 'Apple',
   model = 'iPhone 13',
+  color = '',
   problems = ['ecran'],
   problemDetails = '',
   incident = 'chute',
   incidentDetails = '',
   pickup = 'siege',
+  city = '',
   preferredDate = '',
   preferredTime = '',
 }: DiagnosticConfirmationEmailProps) {
+  const home = pickup === 'domicile';
+  const steps = home
+    ? [
+        ["Prix et heure de la visite", 'Nous les confirmons par email ou SMS, déplacement compris.'],
+        ["Vous répondez « J'accepte »", "Vous n'avez rien à payer avant la visite."],
+        ['Réparation chez vous', 'Vous payez une fois le téléphone réparé et testé avec vous.'],
+      ]
+    : [
+        ['Analyse technique', 'Notre équipe étudie votre demande et identifie les pièces et opérations probables.'],
+        ['Pré-diagnostic & estimation', 'Vous recevez un email avec le pré-diagnostic et une estimation tarifaire sous 24h ouvrées.'],
+        ['Rendez-vous', "À l'atelier ou en point relais, selon votre choix."],
+      ];
+
   const formatDate = (iso: string) => {
     if (!iso) return '';
     try {
@@ -83,7 +102,7 @@ export default function DiagnosticConfirmationEmail({
     <Html lang="fr">
       <Head />
       <Preview>
-        Demande {reference} bien reçue — pré-diagnostic sous 24h ouvrées
+        Demande {reference} bien reçue — {home ? "nous confirmons le prix et l'heure de la visite" : 'pré-diagnostic sous 24h ouvrées'}
       </Preview>
       <Tailwind>
         <Body
@@ -228,10 +247,16 @@ export default function DiagnosticConfirmationEmail({
                   margin: '12px 0 0 0',
                 }}
               >
-                Nous avons bien reçu votre demande de diagnostic. Notre équipe analyse les
-                informations et vous recontacte sous{' '}
-                <strong style={{ color: BRAND.ink }}>24h ouvrées</strong> avec un pré-diagnostic
-                et une estimation tarifaire personnalisée.
+                {home ? (
+                  "Nous avons bien reçu votre demande. Nous vous contactons pour confirmer le prix et l'heure de la visite."
+                ) : (
+                  <>
+                    Nous avons bien reçu votre demande de diagnostic. Notre équipe analyse les
+                    informations et vous recontacte sous{' '}
+                    <strong style={{ color: BRAND.ink }}>24h ouvrées</strong> avec un pré-diagnostic
+                    et une estimation tarifaire personnalisée.
+                  </>
+                )}
               </Text>
 
               {/* ── Reference card ──────────────────────────────── */}
@@ -298,7 +323,7 @@ export default function DiagnosticConfirmationEmail({
 
               <RecapRow
                 label="Appareil"
-                value={`${DEVICE_LABELS[device] ?? device} · ${brand} ${model}`}
+                value={[DEVICE_LABELS[device] ?? device, `${brand} ${model}`, color].filter(Boolean).join(' · ')}
               />
               <RecapRow
                 label="Problèmes identifiés"
@@ -313,7 +338,7 @@ export default function DiagnosticConfirmationEmail({
               )}
               <RecapRow
                 label="Prise en charge"
-                value={PICKUP_LABELS[pickup] ?? pickup}
+                value={[PICKUP_LABELS[pickup] ?? pickup, city && travelLabel(city)].filter(Boolean).join(' · ')}
                 description={PICKUP_DESCRIPTIONS[pickup]}
               />
               {(preferredDate || preferredTime) && (
@@ -345,21 +370,9 @@ export default function DiagnosticConfirmationEmail({
                 Et ensuite ?
               </Text>
 
-              <Step
-                number="1"
-                title="Analyse technique"
-                description="Notre équipe étudie votre demande et identifie les pièces et opérations probables."
-              />
-              <Step
-                number="2"
-                title="Pré-diagnostic & estimation"
-                description="Vous recevez un email avec le pré-diagnostic et une estimation tarifaire sous 24h ouvrées."
-              />
-              <Step
-                number="3"
-                title="Rendez-vous"
-                description="Selon le mode choisi, dépôt au siège, point relais ou intervention à domicile."
-              />
+              {steps.map(([title, description], i) => (
+                <Step key={title} number={String(i + 1)} title={title} description={description} />
+              ))}
 
               {/* ── Contact ──────────────────────────────────────── */}
               <Section
@@ -379,12 +392,9 @@ export default function DiagnosticConfirmationEmail({
                   }}
                 >
                   <strong style={{ color: BRAND.emerald }}>Une question ?</strong> Répondez
-                  directement à cet email ou contactez-nous à{' '}
-                  <Link
-                    href="mailto:contact@toubatech.eu"
-                    style={{ color: BRAND.ink, textDecoration: 'underline' }}
-                  >
-                    contact@toubatech.eu
+                  directement à cet email ou appelez-nous au{' '}
+                  <Link href={`tel:${BUSINESS.telephone}`} style={{ color: BRAND.ink, textDecoration: 'underline' }}>
+                    {BUSINESS.telephoneDisplay}
                   </Link>
                   .
                 </Text>
@@ -423,7 +433,7 @@ export default function DiagnosticConfirmationEmail({
                   fontFamily: '"SF Mono", Menlo, Consolas, monospace',
                 }}
               >
-                Économie circulaire · Loi AGEC · QualiRépar
+                Économie circulaire · Loi AGEC
               </Text>
             </Section>
           </Container>

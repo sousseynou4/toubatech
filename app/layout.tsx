@@ -2,19 +2,21 @@ import type { Metadata } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
+import { HOME_DELAY } from '@/lib/deplacement';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'TOUBA TECH — Réparation & Reconditionné à Lorient, Morbihan',
+    default: "Réparation de téléphone à Lorient, chez vous ou à l'atelier · TOUBA TECH",
     template: '%s · TOUBA TECH',
   },
   description:
-    'TOUBA TECH (Toubatech), atelier de réparation de smartphones et tablettes à Lorient : écran, batterie, micro-soudure. Diagnostic gratuit en ligne, garantie 12 mois.',
+    `TOUBA TECH (Toubatech) répare votre téléphone à Lorient, à l'atelier ou chez vous ${HOME_DELAY} : écran, batterie, charge. Devis gratuit, garantie 12 mois.`,
   keywords: [
     'Toubatech',
     'réparation smartphone Lorient',
+    'réparation téléphone à domicile Lorient',
     'réparation écran téléphone Lorient',
     'iPhone reconditionné Morbihan',
     'micro-soudure Lorient',
@@ -29,14 +31,13 @@ export const metadata: Metadata = {
     locale: 'fr_FR',
     url: '/',
     siteName: 'TOUBA TECH',
-    title: 'TOUBA TECH — Réparation & Reconditionné à Lorient',
-    description:
-      "Réparation experte, économie circulaire, impact local à Lorient et Morbihan.",
+    title: `Votre téléphone réparé chez vous, ${HOME_DELAY}`,
+    description: "Écran, batterie, charge : le technicien vient à Lorient et autour. Prix total en ligne, garantie 12 mois.",
   },
   twitter: {
     card: 'summary_large_image',
     title: 'TOUBA TECH',
-    description: 'Réparation experte & reconditionné à Lorient.',
+    description: `Votre téléphone réparé chez vous, ${HOME_DELAY}, à Lorient et autour.`,
   },
   robots: { index: true, follow: true },
 };

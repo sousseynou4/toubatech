@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { ZodError } from 'zod';
-import { diagnosticSchema, generateReference } from '@/lib/validation';
+import { diagnosticSchema, requestRow } from '@/lib/validation';
 import { getServerSupabase } from '@/lib/supabase';
 import { sendDiagnosticEmails } from '@/lib/email';
 
@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Persist to Supabase ──────────────────────────────────────
-  const reference = generateReference();
+  const row = requestRow(data);
+  const { reference } = row;
   const supabase = getServerSupabase();
 
   const ip =
@@ -54,22 +55,10 @@ export async function POST(request: NextRequest) {
   const { error: dbError, data: inserted } = await supabase
     .from('diagnostics')
     .insert({
-      reference,
-      device: data.device,
-      brand: data.brand,
-      model: data.model,
-      problems: data.problems,
-      problem_details: data.problemDetails ?? '',
-      incident: data.incident,
-      incident_details: data.incidentDetails ?? '',
-      full_name: data.fullName,
-      email: data.email,
-      phone: data.phone,
-      pickup: data.pickup,
+      ...row,
       preferred_date: data.preferredDate || null,
       preferred_time: data.preferredTime || null,
       consent_given: data.consent,
-      source: data.source || 'web',
       ip_address: ip,
       user_agent: userAgent,
     })
@@ -91,7 +80,7 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Send emails (non-blocking errors, demand already saved) ──
-  const emailResult = await sendDiagnosticEmails({ reference, data });
+  const emailResult = await sendDiagnosticEmails({ reference, data: { ...data, city: row.city ?? '' } });
 
   if (emailResult.errors.length > 0) {
     // Don't fail the request — the diagnostic IS saved.

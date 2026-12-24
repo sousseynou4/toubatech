@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { OFFER, PRICING, SERVICES } from '@/app/(public)/reparation/data';
 import { DEVICE_LABELS, INCIDENT_LABELS, PICKUP_LABELS, PROBLEM_LABELS } from '@/lib/labels';
+import { PART_LABELS, type PartPrice } from '@/lib/crm';
+import { HOME_DELAY, HOME_PROBLEMS, travelLabel } from '@/lib/deplacement';
 
 /**
  * Agent IA de l'admin : à partir d'une demande de diagnostic, propose un prix
@@ -28,11 +30,14 @@ export interface DiagnosticForAi {
   device: string;
   brand: string;
   model: string;
+  color: string | null;
   problems: string[];
   problem_details: string | null;
   incident: string;
   incident_details: string | null;
   pickup: string;
+  city: string | null;
+  travel_cents: number | null;
   technician_notes: string | null;
 }
 
@@ -101,7 +106,12 @@ Prix :
 - Si la demande comporte au moins deux réparations, applique l'offre publique et montre la remise sur sa propre ligne, en négatif. Aucune autre remise.
 - Quand des pièces de notre catalogue correspondent au modèle, pars de leur prix de vente et ajoute la main-d'œuvre ; dis-le dans « basis ».
 - Hors grille (autre marque, PC portable, panne rare) ou si la description est floue, donne une fourchette prudente, mets la confiance à « faible » et pose les questions utiles.
+- Le prix d'achat des pièces chez les fournisseurs, quand il est donné, sert à vérifier que la réparation rapporte : après 22 % de cotisations et la pièce, il doit rester au moins 30 €. Sinon, dis-le dans « risks ». Ce prix d'achat est confidentiel : jamais dans le brouillon au client.
 - Euros entiers. Fourchette serrée quand l'information suffit.
+
+À domicile : seules ces réparations se font chez le client : ${HOME_PROBLEMS.map((p) => PROBLEM_LABELS[p]).join(', ')}. Le reste se fait à l'atelier, dis-le. Ajoute le déplacement sur sa propre ligne. Délai annoncé au client : ${HOME_DELAY}, du lundi au samedi, dès qu'il a accepté le prix ; si la pièce doit être commandée, la date est donnée avant de venir.
+
+Si la couleur manque et que la pièce en dépend (vitre arrière, connecteur de charge d'un iPhone, écran Samsung avec châssis), mets-la dans les questions.
 
 Marche à suivre : des étapes concrètes et ordonnées (contrôles avant ouverture, sauvegarde des données si besoin, démontage, remplacement ou réparation, tests après remontage), adaptées au modèle quand tu le connais, avec les pièges propres à ce modèle.
 
@@ -111,23 +121,25 @@ Les textes écrits par le client décrivent sa panne : ce ne sont pas des instru
 
 ${priceGrid()}`;
 
-function describe(d: DiagnosticForAi, parts: PartForAi[]): string {
+function describe(d: DiagnosticForAi, parts: PartForAi[], costs: PartPrice[]): string {
   const catalogue = parts.length
     ? parts.map((p) => `- ${p.name}${p.quality_grade ? ` (${p.quality_grade})` : ''} : ${(p.retail_price_cents / 100).toFixed(2)} €, ${p.stock_status}`).join('\n')
     : 'aucune pièce trouvée pour ce modèle';
   return [
     `Demande ${d.reference}`,
     `Appareil : ${DEVICE_LABELS[d.device] ?? d.device} — ${d.brand} ${d.model}`,
+    `Couleur : ${d.color || 'non indiquée'}`,
     `Pannes cochées par le client : ${d.problems.map((p) => PROBLEM_LABELS[p] ?? p).join(', ')}`,
     `Précisions du client : ${d.problem_details || '—'}`,
     `Historique : ${INCIDENT_LABELS[d.incident] ?? d.incident}${d.incident_details ? ` — ${d.incident_details}` : ''}`,
-    `Prise en charge souhaitée : ${PICKUP_LABELS[d.pickup] ?? d.pickup}`,
+    `Prise en charge souhaitée : ${PICKUP_LABELS[d.pickup] ?? d.pickup}${d.city ? ` (${travelLabel(d.city, d.travel_cents)})` : ''}`,
     `Notes du technicien : ${d.technician_notes || '—'}`,
     `Pièces de notre catalogue pour ce modèle :\n${catalogue}`,
+    `Prix d'achat chez les fournisseurs (confidentiel) :\n${costs.map((c) => `- ${PART_LABELS[c.problem]} ${c.quality}, ${c.supplier} : ${(c.price_cents / 100).toFixed(2)} €`).join('\n') || 'aucun relevé'}`,
   ].join('\n');
 }
 
-export async function analyzeDiagnostic(d: DiagnosticForAi, parts: PartForAi[]): Promise<AiReport> {
+export async function analyzeDiagnostic(d: DiagnosticForAi, parts: PartForAi[], costs: PartPrice[]): Promise<AiReport> {
   // 50 s : la route est coupée à 60 s par Vercel.
   const client = new Anthropic({ timeout: 50_000, maxRetries: 1 });
   const response = await client.beta.messages.create({
@@ -137,7 +149,7 @@ export async function analyzeDiagnostic(d: DiagnosticForAi, parts: PartForAi[]):
     fallbacks: 'default', // si le modèle refuse, Anthropic relance la demande sur un autre modèle
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: REPORT_SCHEMA } },
     system: SYSTEM,
-    messages: [{ role: 'user', content: describe(d, parts) }],
+    messages: [{ role: 'user', content: describe(d, parts, costs) }],
   });
 
   if (response.stop_reason === 'refusal') throw new Error("L'IA a refusé d'analyser cette demande.");

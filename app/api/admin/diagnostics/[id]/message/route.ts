@@ -34,6 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     .eq('id', params.id)
     .maybeSingle();
   if (!d) return NextResponse.json({ error: 'Dossier introuvable.' }, { status: 404 });
+  if (!d.email) return NextResponse.json({ error: "Ce client n'a pas donné d'email." }, { status: 400 });
 
   const status = (parsed.data.status ?? d.status) as DiagnosticStatus;
   let resendId: string | null;
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     .insert({ diagnostic_id: d.id, subject, body, sent_to: d.email, status, resend_id: resendId });
   if (logError) {
     console.error('[admin/message] history insert failed:', logError);
-    warnings.push("Email envoyé, mais pas noté dans l'historique : exécutez supabase/migration-suivi.sql dans Supabase.");
+    warnings.push("Email envoyé, mais pas noté dans l'historique : exécutez supabase/migration-domicile-suivi.sql dans Supabase.");
   }
 
   return NextResponse.json({ ok: true, sentTo: d.email, warnings });

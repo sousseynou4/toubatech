@@ -4,6 +4,8 @@ import { ArrowUpRight, Wrench, Recycle, Cpu, MapPin, Clock, Phone, ShieldCheck }
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { HeroDevice } from '@/components/home/HeroDevice';
+import { TravelGrid } from '@/components/home/TravelGrid';
+import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS } from '@/lib/site';
 import { OFFER, PRICING, type PriceCatalog } from './reparation/data';
 
@@ -15,6 +17,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <AtHome />
       <ValueProps />
       <ServicesOverview />
       <TrustStrip />
@@ -46,13 +49,14 @@ function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-12">
           {/* Copy */}
           <div className="lg:col-span-7">
-            <Eyebrow>Atelier ouvert {BUSINESS.hours.label}</Eyebrow>
-            <h1 className="mt-4 text-display text-ink md:mt-6">
-              Réparation de téléphone <span className="whitespace-nowrap text-emerald">à Lorient.</span>
+            <h1>
+              <span className="block text-[15px] font-medium text-emerald-600">Réparation de téléphone à Lorient</span>{' '}
+              <span className="mt-2 block text-hero text-ink md:mt-4">
+                Réparé chez vous, <span className="block text-emerald">{HOME_DELAY}.</span>
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-500">
-              Écran cassé, batterie à plat, téléphone qui ne charge plus : le devis est gratuit et la
-              réparation garantie 12 mois.
+              Écran, batterie, charge : le technicien vient avec la pièce. Déplacement dès&nbsp;{TRAVEL_FROM}&nbsp;€, garantie 12&nbsp;mois.
             </p>
 
             <ul className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
@@ -69,8 +73,8 @@ function Hero() {
 
             {/* Sur téléphone, l'appel passe en premier. */}
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-              <Link href="/diagnostic" className={buttonClass('primary', 'lg')}>
-                Demander mon prix
+              <Link href="/reparation-a-domicile" className={buttonClass('primary', 'lg')}>
+                Faire venir le technicien
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a href={`tel:${BUSINESS.telephone}`} className={buttonClass('emerald', 'lg')}>
@@ -78,6 +82,13 @@ function Hero() {
                 Appeler le {BUSINESS.telephoneDisplay}
               </a>
             </div>
+
+            <p className="mt-4 text-sm text-ink-500">
+              Vous préférez l&apos;atelier ?{' '}
+              <Link href="/diagnostic" className="whitespace-nowrap text-ink underline underline-offset-4">
+                Demander mon prix
+              </Link>
+            </p>
 
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-ink-500">
               <strong className="font-medium text-emerald-600">{OFFER.label}.</strong> {OFFER.terms}{' '}
@@ -94,7 +105,7 @@ function Hero() {
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-emerald" />
-                Réponse sous 24h ouvrées
+                Du lundi au samedi, {BUSINESS.hours.label}
               </span>
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald" />
@@ -158,6 +169,29 @@ function Annotation({
   );
 }
 
+/* ─────────────────────────────────  À DOMICILE  ───────────────────────────────── */
+function AtHome() {
+  return (
+    <Section className="border-t border-ink/8 bg-mist/30">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <h2 className="text-hero text-ink [text-wrap:balance]">Combien pour venir chez vous&nbsp;?</h2>
+          <p className="mt-4 text-[16px] leading-relaxed text-ink-500">
+            Le prix du déplacement dépend de votre commune. Vous voyez le total en ligne, avant de donner vos coordonnées.
+          </p>
+        </div>
+        <Link href="/reparation-a-domicile" className={buttonClass('primary', 'lg', 'self-start md:self-auto')}>
+          Voir mon prix total
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="mt-10">
+        <TravelGrid />
+      </div>
+    </Section>
+  );
+}
+
 /* ─────────────────────────────────  VALUE PROPS  ───────────────────────────────── */
 function ValueProps() {
   const items = [
@@ -171,9 +205,8 @@ function ValueProps() {
     {
       number: '02',
       eyebrow: 'Service local',
-      title: 'Lorient, Morbihan, et déplacement à domicile',
-      description:
-        'Dépôt au siège, réseau de points relais ou déplacement à votre domicile. Notre équipe est implantée en Bretagne pour une réactivité maximale.',
+      title: 'À Lorient, et chez vous',
+      description: `Le technicien vient dans ${OTHER_TOWNS} communes autour de Lorient, pour ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € de déplacement. Vous pouvez aussi passer à l'atelier ou en point relais.`,
     },
     {
       number: '03',

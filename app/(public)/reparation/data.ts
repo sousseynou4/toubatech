@@ -7,6 +7,8 @@
  * issues with the "prix barré" article L.121-2 of the Consumer Code.
  */
 
+import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
+
 export interface RepairService {
   slug: string;
   title: string;
@@ -85,9 +87,19 @@ export const SERVICES: RepairService[] = [
 
 export interface PriceItem {
   service: string;
+  problem: string; // clé de la panne dans le formulaire
   price: number; // EUR, "starting from"
+  models?: ModelPrice[];
   note?: string;
 }
+
+type ModelPrice = [names: string[], price: number];
+
+/** Prix par modèle : la note affichée en découle, l'admin s'en sert pour proposer un prix et calculer la marge. */
+const byModel = (...models: ModelPrice[]) => ({
+  models,
+  note: models.map(([names, price]) => `${names.join(', ')} : ${price} €`).join(' · '),
+});
 
 export interface PriceCatalog {
   brand: string;
@@ -107,25 +119,45 @@ export const PRICING: PriceCatalog[] = [
     brand: 'Apple iPhone',
     popular: 'Du SE au 15 Pro Max',
     items: [
-      { service: 'Remplacement écran', price: 79, note: 'XR, 11 : 79 € · 12 : 119 € · 13 : 129 € · 14 : 139 €' },
-      { service: 'Remplacement batterie', price: 69, note: 'XR, 11 : 69 € · 12, 13 : 79 € · 14, 15 : 89 €' },
-      { service: 'Connecteur de charge', price: 69, note: 'XR, 11 : 69 € · 12, 13, 14 : 99 €' },
-      { service: 'Désoxydation', price: 89 },
-      { service: 'Micro-soudure', price: 120, note: 'Devis personnalisé' },
+      { service: 'Remplacement écran', problem: 'ecran', price: 79, ...byModel([['XR', '11'], 79], [['12'], 119], [['13'], 129], [['14'], 139]) },
+      { service: 'Remplacement batterie', problem: 'batterie', price: 69, ...byModel([['XR', '11'], 69], [['12', '13'], 79], [['14', '15'], 89]) },
+      { service: 'Connecteur de charge', problem: 'charge', price: 69, ...byModel([['XR', '11'], 69], [['12', '13', '14'], 99]) },
+      { service: 'Désoxydation', problem: 'oxydation', price: 89 },
+      { service: 'Micro-soudure', problem: 'micro-soudure', price: 120, note: 'Devis personnalisé' },
     ],
   },
   {
     brand: 'Samsung Galaxy',
     popular: 'Série S, A, Note, Z Flip / Fold',
     items: [
-      { service: 'Remplacement écran', price: 109, note: 'A16 : 109 € · A15 : 114 € · A14 : 124 € · A54 : 144 € · S22 : 214 €' },
-      { service: 'Remplacement batterie', price: 79, note: 'Selon modèle' },
-      { service: 'Vitre arrière', price: 45 },
-      { service: 'Désoxydation', price: 89 },
-      { service: 'Micro-soudure', price: 130, note: 'Devis personnalisé' },
+      { service: 'Remplacement écran', problem: 'ecran', price: 109, ...byModel([['A16'], 109], [['A15'], 114], [['A14'], 124], [['A54'], 144], [['S22'], 214]) },
+      { service: 'Remplacement batterie', problem: 'batterie', price: 79, note: 'Selon modèle' },
+      { service: 'Vitre arrière', problem: 'vitre-arriere', price: 45 },
+      { service: 'Désoxydation', problem: 'oxydation', price: 89 },
+      { service: 'Micro-soudure', problem: 'micro-soudure', price: 130, note: 'Devis personnalisé' },
     ],
   },
 ];
+
+/** « Apple iPhone 13 Pro », « iphone13 pro 128 Go » → « 13pro » */
+export function modelKey(model: string): string {
+  return model
+    .toLowerCase()
+    .replace(/\d+ ?(go|gb)\b|\b[45]g\b|apple|iphone|samsung|galaxy/g, '')
+    .replace(/[^a-z0-9+]/g, '');
+}
+
+/** Ligne de la grille pour cette marque (« Apple ») et cette panne. */
+export const priceItem = (brand: string, problem: string) =>
+  PRICING.find((c) => c.brand.split(' ')[0] === brand)?.items.find((i) => i.problem === problem);
+
+/** Prix public d'une panne sur ce modèle, en euros ; null si le site ne l'affiche pas. */
+export function sitePrice(brand: string, model: string, problem: string): number | null {
+  const item = priceItem(brand, problem);
+  if (!item?.models) return item?.price ?? null;
+  const key = modelKey(model);
+  return item.models.find(([names]) => names.some((name) => modelKey(name) === key))?.[1] ?? null;
+}
 
 /**
  * Offre sous condition : permise sans prix barré (art. L.112-1-1 du Code de la consommation).
@@ -133,6 +165,7 @@ export const PRICING: PriceCatalog[] = [
  */
 export const OFFER = {
   label: '−20 % sur la 2e réparation',
+  rate: 0.2,
   terms: 'Autre panne ou autre appareil, le même jour. La remise porte sur la moins chère des deux.',
 };
 
@@ -147,7 +180,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     number: '01',
     title: 'Diagnostic en ligne',
     description:
-      "Remplissez notre formulaire en 2 minutes. Décrivez la panne, choisissez votre mode de prise en charge — siège Lorient, point relais Morbihan ou déplacement à domicile.",
+      "Remplissez notre formulaire en 2 minutes. Décrivez la panne et choisissez où faire la réparation : chez vous, à l'atelier de Lorient ou en point relais.",
   },
   {
     number: '02',
@@ -181,9 +214,9 @@ export const FAQ: FAQItem[] = [
       "Pour les réparations courantes (écran, batterie, connecteur de charge), comptez entre 30 minutes et 2 heures dans notre atelier de Lorient. Les interventions de micro-soudure ou désoxydation nécessitent 48 à 72 heures pour garantir un séchage et des tests rigoureux.",
   },
   {
-    question: 'Intervenez-vous à domicile dans le Morbihan ?',
+    question: 'Pouvez-vous réparer mon téléphone chez moi ?',
     answer:
-      "Oui, nous proposons un service de déplacement à domicile dans tout le Morbihan. Une participation aux frais de déplacement s'applique selon la distance depuis Lorient. Idéal pour les particuliers qui ne peuvent pas se déplacer ou les professionnels qui souhaitent éviter une coupure d'activité.",
+      `Oui, pour l'écran, la batterie et le connecteur de charge. Dès que vous acceptez le prix, le technicien vient ${HOME_DELAY}, du lundi au samedi. Le déplacement coûte de ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € selon la commune, à Lorient et dans ${OTHER_TOWNS} communes autour ; plus loin, sur devis. Les autres pannes se réparent à l'atelier.`,
   },
   {
     question: 'Quelle est la différence entre une pièce OEM et compatible ?',
