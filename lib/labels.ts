@@ -42,7 +42,7 @@ export const PICKUP_DESCRIPTIONS: Record<string, string> = {
     "Vous pourrez déposer votre appareil directement à notre siège à Lorient, sans rendez-vous nécessaire.",
   'point-relais':
     'Notre réseau de points relais partenaires couvre tout le Morbihan. Nous vous communiquerons l\'adresse la plus proche.',
-  domicile: `Dès que vous acceptez le prix, le technicien vient chez vous ${HOME_DELAY}, du lundi au samedi.`,
+  domicile: `Dès que vous acceptez le prix, le technicien vient chez vous ${HOME_DELAY}, du lundi au samedi sauf jours fériés.`,
 };
 
 export const TIME_LABELS: Record<string, string> = {

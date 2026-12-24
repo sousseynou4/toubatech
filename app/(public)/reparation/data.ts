@@ -216,7 +216,7 @@ export const FAQ: FAQItem[] = [
   {
     question: 'Pouvez-vous réparer mon téléphone chez moi ?',
     answer:
-      `Oui, pour l'écran, la batterie et le connecteur de charge. Dès que vous acceptez le prix, le technicien vient ${HOME_DELAY}, du lundi au samedi. Le déplacement coûte de ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € selon la commune, à Lorient et dans ${OTHER_TOWNS} communes autour ; plus loin, sur devis. Les autres pannes se réparent à l'atelier.`,
+      `Oui, pour l'écran, la batterie et le connecteur de charge. Dès que vous acceptez le prix, le technicien vient ${HOME_DELAY}, du lundi au samedi sauf jours fériés. Le déplacement coûte de ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € selon la commune, à Lorient et dans ${OTHER_TOWNS} communes autour ; plus loin, sur devis. Les autres pannes se réparent à l'atelier.`,
   },
   {
     question: 'Quelle est la différence entre une pièce OEM et compatible ?',

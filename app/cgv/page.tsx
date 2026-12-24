@@ -289,7 +289,7 @@ export default function CGVPage() {
       <h2>Article 12 — Réparation à domicile</h2>
       <p>
         TOUBA TECH répare les téléphones au domicile du Client (écran, batterie, connecteur de
-        charge), du lundi au samedi. Les frais de déplacement s'ajoutent au prix de la réparation :
+        charge), du lundi au samedi sauf jours fériés. Les frais de déplacement s'ajoutent au prix de la réparation :
       </p>
       <ul>
         {TRAVEL_ZONES.map((zone) => (

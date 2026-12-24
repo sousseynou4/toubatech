@@ -15,7 +15,7 @@ import {
   Tablet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { HOME_DELAY, HOME_PROBLEMS } from '@/lib/deplacement';
+import { HOME_DELAY, HOME_PROBLEMS, nextVisit } from '@/lib/deplacement';
 import { visitOrigin } from '@/lib/origin';
 import { BUSINESS } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -289,8 +289,9 @@ export function DiagnosticForm({ home }: { home?: HomeChoice }) {
             ))}
           </Choices>
           <p className="!mt-3 text-sm text-ink-500">
+            {/* Étape 1 : page construite à l'avance, l'heure du client n'est pas encore connue. */}
             {homePossible
-              ? `Chez vous : le technicien vient ${HOME_DELAY}, dès que vous acceptez le prix.`
+              ? `Chez vous : le technicien vient ${step === 2 ? nextVisit(new Date()) : HOME_DELAY}, dès que vous acceptez le prix.`
               : "Chez vous, nous réparons l'écran, la batterie et le connecteur de charge des téléphones. Cette panne se répare à l'atelier."}
           </p>
           {pickup === 'domicile' && <TownField inputClass={inputClass} initial={home?.town} />}

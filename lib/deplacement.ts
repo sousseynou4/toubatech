@@ -21,12 +21,27 @@ export const HOME_PROBLEMS = ['ecran', 'batterie', 'charge'];
 /** Promesse publique : la même partout, publicités comprises. */
 export const HOME_DELAY = "aujourd'hui ou demain";
 
-/** Promesse tenue à l'heure où la page est lue : ni visite le dimanche, ni départ après 17 h (l'atelier ferme à 19 h). */
+const FIXED_HOLIDAYS = ['1/1', '1/5', '8/5', '14/7', '15/8', '1/11', '11/11', '25/12']; // jour/mois
+
+/** Dimanche ou jour férié. */
+function isClosed(date: Date): boolean {
+  const y = date.getFullYear();
+  // Pâques : 22 mars + a + b jours. shortcut: exact jusqu'en 2048, ajouter les exceptions de la règle ensuite.
+  const a = (19 * (y % 19) + 24) % 30;
+  const b = (2 * (y % 4) + 4 * (y % 7) + 6 * a + 5) % 7;
+  // Lundi de Pâques, Ascension, lundi de Pentecôte
+  const afterEaster = [1, 39, 50].map((n) => new Date(y, 2, 22 + a + b + n).toDateString());
+  const dayMonth = `${date.getDate()}/${date.getMonth() + 1}`;
+  return date.getDay() === 0 || FIXED_HOLIDAYS.includes(dayMonth) || afterEaster.includes(date.toDateString());
+}
+
+/** Promesse tenue à l'heure où la page est lue : ni visite un jour fermé, ni départ après 17 h (l'atelier ferme à 19 h). */
 export function nextVisit(now: Date): string {
-  const day = now.getDay(); // 0 = dimanche
-  const late = now.getHours() >= 17;
-  if (day === 6) return late ? 'lundi' : "aujourd'hui ou lundi";
-  return day === 0 || late ? 'demain' : HOME_DELAY;
+  const inDays = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+  let wait = 1;
+  while (isClosed(inDays(wait))) wait++;
+  const next = wait === 1 ? 'demain' : inDays(wait).toLocaleDateString('fr-FR', { weekday: 'long' });
+  return isClosed(now) || now.getHours() >= 17 ? next : `aujourd'hui ou ${next}`;
 }
 
 /** Frais en centimes ; null hors grille : le montant est donné avec le devis. */

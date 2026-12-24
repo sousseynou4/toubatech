@@ -43,7 +43,7 @@ const FAQ: FAQItem[] = [
   {
     question: `Venez-vous vraiment ${HOME_DELAY} ?`,
     answer:
-      'Oui, du lundi au samedi, dès que vous acceptez le prix et si nous avons la pièce. Si elle doit être commandée, nous vous donnons la date avant de venir.',
+      'Oui, du lundi au samedi sauf jours fériés, dès que vous acceptez le prix et si nous avons la pièce. Si elle doit être commandée, nous vous donnons la date avant de venir.',
   },
   {
     question: 'Quand est-ce que je paie ?',

@@ -109,7 +109,7 @@ Prix :
 - Le prix d'achat des pièces chez les fournisseurs, quand il est donné, sert à vérifier que la réparation rapporte : après 22 % de cotisations et la pièce, il doit rester au moins 30 €. Sinon, dis-le dans « risks ». Ce prix d'achat est confidentiel : jamais dans le brouillon au client.
 - Euros entiers. Fourchette serrée quand l'information suffit.
 
-À domicile : seules ces réparations se font chez le client : ${HOME_PROBLEMS.map((p) => PROBLEM_LABELS[p]).join(', ')}. Le reste se fait à l'atelier, dis-le. Ajoute le déplacement sur sa propre ligne. Délai annoncé au client : ${HOME_DELAY}, du lundi au samedi, dès qu'il a accepté le prix ; si la pièce doit être commandée, la date est donnée avant de venir.
+À domicile : seules ces réparations se font chez le client : ${HOME_PROBLEMS.map((p) => PROBLEM_LABELS[p]).join(', ')}. Le reste se fait à l'atelier, dis-le. Ajoute le déplacement sur sa propre ligne. Délai annoncé au client : ${HOME_DELAY}, du lundi au samedi sauf jours fériés, dès qu'il a accepté le prix ; si la pièce doit être commandée, la date est donnée avant de venir.
 
 Si la couleur manque et que la pièce en dépend (vitre arrière, connecteur de charge d'un iPhone, écran Samsung avec châssis), mets-la dans les questions.
 
