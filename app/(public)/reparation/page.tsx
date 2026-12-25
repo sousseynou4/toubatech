@@ -344,9 +344,7 @@ function Pricing() {
 
       <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-400">
         Tarifs donnés à titre indicatif et susceptibles d'évoluer selon le modèle précis et
-        l'état de l'appareil. Devis ferme et définitif communiqué après diagnostic. Réparations
-        éligibles au bonus réparation État dans le cadre du label QualiRépar (en cours
-        d'obtention).
+        l'état de l'appareil. Devis ferme et définitif communiqué après diagnostic.
       </p>
     </Section>
   );

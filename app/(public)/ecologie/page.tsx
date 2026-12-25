@@ -3,9 +3,7 @@ import Link from 'next/link';
 import {
   ArrowUpRight,
   Leaf,
-  Recycle,
   Scale,
-  Award,
   Users,
   MapPin,
   Cpu,
@@ -13,14 +11,14 @@ import {
 import { Section, Eyebrow } from '@/components/ui/Section';
 
 export const metadata: Metadata = {
-  title: 'Engagement écologique — Loi AGEC, QualiRépar à Lorient',
+  title: 'Engagement écologique — Loi AGEC, réparation à Lorient',
   description:
-    "TOUBA TECH s'engage pour une tech durable en Bretagne : conformité à la Loi AGEC, démarche de labellisation QualiRépar. Réparation et reconditionné à Lorient, Morbihan et toute la Bretagne.",
+    "TOUBA TECH s'engage pour une tech durable en Bretagne : conformité à la Loi AGEC, économie circulaire. Réparation et reconditionné à Lorient, Morbihan et toute la Bretagne.",
   alternates: { canonical: '/ecologie' },
   openGraph: {
     title: 'Engagement écologique — TOUBA TECH',
     description:
-      "Loi AGEC, label QualiRépar, économie circulaire bretonne. Notre engagement pour le numérique responsable.",
+      "Loi AGEC, économie circulaire bretonne. Notre engagement pour le numérique responsable.",
     url: '/ecologie',
   },
 };
@@ -30,7 +28,6 @@ export default function EcologiePage() {
     <>
       <Hero />
       <LoiAGEC />
-      <QualiRepar />
       <CircularEconomy />
       <BretagneLocal />
       <FinalCTA />
@@ -107,11 +104,6 @@ function LoiAGEC() {
             title="Disponibilité des pièces détachées"
             description="Les fabricants doivent désormais garantir la disponibilité des pièces détachées et leur livraison rapide aux réparateurs. C'est ce qui rend notre activité possible et pérenne."
           />
-          <AGECMeasure
-            icon={Recycle}
-            title="Fonds Réparation depuis 2022"
-            description="L'État finance directement une partie du coût de la réparation des produits électriques et électroniques via le label QualiRépar. Concrètement : 25 € à 60 € de bonus, déduits directement de votre facture chez un réparateur agréé."
-          />
         </div>
       </div>
     </Section>
@@ -139,92 +131,6 @@ function AGECMeasure({
         </div>
       </div>
     </div>
-  );
-}
-
-/* ─────────────────────────────────  QUALIREPAR  ───────────────────────────────── */
-function QualiRepar() {
-  return (
-    <Section className="border-t border-ink/8 bg-mist/30">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <Eyebrow>Label QualiRépar</Eyebrow>
-          <h2 className="mt-6 text-hero text-ink">
-            Vers la labellisation
-            <br />
-            <span className="text-emerald">QualiRépar.</span>
-          </h2>
-          <p className="mt-6 text-[16px] leading-relaxed text-ink-500">
-            QualiRépar est le label national qui certifie le sérieux d'un réparateur d'appareils
-            électriques et électroniques. Il donne accès au <strong className="text-ink">bonus
-            réparation</strong>, une aide financière directement déduite de la facture client
-            par l'État.
-          </p>
-          <p className="mt-4 text-[15px] leading-relaxed text-ink-500">
-            <strong className="text-ink">Notre démarche est en cours.</strong> Nous remplissons
-            l'ensemble des critères techniques et déontologiques exigés par les éco-organismes
-            partenaires (ecosystem, Ecologic). Une fois obtenu, le label fera bénéficier
-            automatiquement nos clients à Lorient et dans le Morbihan d'une réduction immédiate
-            sur leurs réparations éligibles.
-          </p>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <BonusCard amount="25 €" item="Smartphone, tablette" />
-            <BonusCard amount="50 €" item="Ordinateur portable, écran" />
-          </div>
-
-          <p className="mt-5 text-xs leading-relaxed text-ink-400">
-            Montants indicatifs basés sur le barème officiel ecosystem 2024. Sous réserve de
-            l'obtention du label et de l'éligibilité du produit (acheté en France, hors
-            garantie, hors casse).
-          </p>
-        </div>
-
-        <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-3xl border border-emerald/20 bg-bone p-7 shadow-soft md:p-8">
-            <Award className="h-7 w-7 text-emerald" strokeWidth={1.6} />
-            <h3 className="mt-5 text-[20px] font-medium tracking-tight text-ink">
-              Pourquoi le label compte
-            </h3>
-            <ul className="mt-6 space-y-3.5 text-sm leading-relaxed text-ink-600">
-              <CheckItem>Engagement écrit de qualité de service</CheckItem>
-              <CheckItem>Devis transparent obligatoire</CheckItem>
-              <CheckItem>Garantie minimale contractuelle</CheckItem>
-              <CheckItem>Audit régulier par l'éco-organisme</CheckItem>
-              <CheckItem>Bonus état appliqué directement</CheckItem>
-            </ul>
-            <Link
-              href="/diagnostic"
-              className="mt-7 inline-flex items-center gap-1.5 text-sm font-medium text-emerald hover:underline"
-            >
-              Estimer ma réparation
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </aside>
-      </div>
-    </Section>
-  );
-}
-
-function BonusCard({ amount, item }: { amount: string; item: string }) {
-  return (
-    <div className="rounded-2xl border border-ink/10 bg-bone p-5">
-      <p className="font-mono text-[10px] tracking-[0.18em] text-emerald uppercase">
-        Bonus jusqu'à
-      </p>
-      <p className="mt-2 text-2xl font-medium tracking-tight text-ink">{amount}</p>
-      <p className="mt-1 text-xs text-ink-400">{item}</p>
-    </div>
-  );
-}
-
-function CheckItem({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2.5">
-      <Leaf className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-emerald" strokeWidth={1.8} />
-      <span>{children}</span>
-    </li>
   );
 }
 
