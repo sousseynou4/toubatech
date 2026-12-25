@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Printer, Undo2, CheckCircle2 } from 'lucide-react';
+import { Loader2, Undo2, CheckCircle2 } from 'lucide-react';
+import { PrintButton } from '@/components/admin/PrintButton';
 import { PAYMENT_METHODS, eurosToCents, formatEuros } from '@/lib/invoice';
 
 interface Props {
@@ -63,9 +64,7 @@ export function InvoiceActions({ id, number, isCreditNote, remaining, canCreditN
   return (
     <div className="space-y-3 print:hidden">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => window.print()} className={`${btn} bg-ink text-bone hover:bg-ink-700`}>
-          <Printer className="h-4 w-4" /> Imprimer / PDF
-        </button>
+        <PrintButton />
         {canCreditNote && (
           <button type="button" onClick={creditNote} disabled={busy !== null} className={`${btn} border border-ink/12 text-ink-600 hover:border-red-300 hover:text-red-700`}>
             {busy === 'credit' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}

@@ -73,7 +73,7 @@ export function PriceCard({
     <form onSubmit={save}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <label className={label}>Prix de la réparation (€)<input inputMode="decimal" value={price} onChange={edit(setPrice)} className={field} /></label>
-        <label className={label}>Déplacement (€)<input inputMode="decimal" value={travel} onChange={edit(setTravel)} className={field} /></label>
+        <label className={label}>Déplacement ou retour (€)<input inputMode="decimal" value={travel} onChange={edit(setTravel)} className={field} /></label>
         <label className={label}>Pièce, TVA comprise (€)<input inputMode="decimal" value={part} onChange={edit(setPart)} className={field} /></label>
         <label className={label}>Fournisseur<input maxLength={120} value={supplier} onChange={edit(setSupplier)} className={field} /></label>
       </div>

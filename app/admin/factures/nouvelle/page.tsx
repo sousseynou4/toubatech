@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { InvoiceForm, type InvoicePrefill } from '@/components/admin/invoices/InvoiceForm';
 import { getServerSupabase } from '@/lib/supabase';
+import { feeLabel } from '@/lib/deplacement';
 import { DEVICE_LABELS, PROBLEM_LABELS } from '@/lib/labels';
 import { centsToInput, todayParis } from '@/lib/invoice';
 
@@ -13,7 +14,7 @@ async function prefillFromDiagnostic(reference?: string): Promise<InvoicePrefill
   if (!reference) return {};
   const { data: d } = await getServerSupabase()
     .from('diagnostics')
-    .select('reference, device, brand, model, problems, full_name, email, phone, city, price_cents, travel_cents')
+    .select('reference, device, brand, model, problems, full_name, email, phone, pickup, city, price_cents, travel_cents')
     .eq('reference', reference)
     .single();
   if (!d) return {};
@@ -29,7 +30,7 @@ async function prefillFromDiagnostic(reference?: string): Promise<InvoicePrefill
     lines: [
       // Prix annoncé pour toute la demande : une seule ligne.
       ...(d.price_cents === null ? repairs.map((r) => line(r, '')) : [line(repairs.join(' + '), centsToInput(d.price_cents))]),
-      ...(d.travel_cents ? [{ description: `Déplacement à ${d.city}`, price: centsToInput(d.travel_cents) }] : []),
+      ...(d.travel_cents ? [{ description: feeLabel(d.pickup, d.city), price: centsToInput(d.travel_cents) }] : []),
     ],
   };
 }

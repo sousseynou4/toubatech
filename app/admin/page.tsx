@@ -40,9 +40,12 @@ export default async function AdminDashboardPage() {
       <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 md:px-8 md:py-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-medium tracking-tight text-ink">Tableau de bord</h1>
-          <Link href="/admin/nouveau" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-ink-700">
-            <UserPlus className="h-4 w-4" aria-hidden="true" /> Ajouter un client
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href="/admin/affiche" className="text-sm text-ink underline underline-offset-4">Affiche des tarifs</Link>
+            <Link href="/admin/nouveau" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-ink-700">
+              <UserPlus className="h-4 w-4" aria-hidden="true" /> Ajouter un client
+            </Link>
+          </div>
         </div>
 
         {/* Sur téléphone : le mois, ce qu'il y a à faire, puis l'origine des clients. */}

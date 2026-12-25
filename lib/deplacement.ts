@@ -54,3 +54,7 @@ export function travelCents(town: string): number | null {
 export function travelLabel(town: string, cents = travelCents(town)): string {
   return `${town} · déplacement ${cents === null ? 'sur devis' : `${cents / 100} €`}`;
 }
+
+/** Frais en plus de la réparation : le déplacement, ou le retour d'un colis. */
+export const feeLabel = (pickup: string, town: string | null) =>
+  pickup === 'point-relais' ? 'Retour par colis' : `Déplacement${town ? ` à ${town}` : ''}`;

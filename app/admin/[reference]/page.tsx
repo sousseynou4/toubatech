@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Mail, Phone, Calendar, MapPin, FileText } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, Calendar, MapPin, FileText, PenLine } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { StatusSelect } from '@/components/admin/StatusSelect';
 import { NotesEditor } from '@/components/admin/NotesEditor';
@@ -351,6 +351,13 @@ export default async function DiagnosticDetailPage({
 
             <Card title="Actions rapides" compact>
               <div className="flex flex-col gap-2">
+                <Link
+                  href={`/admin/${diagnostic.reference}/fiche`}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-3 py-2 text-xs text-bone transition-colors hover:bg-ink-700"
+                >
+                  <PenLine className="h-3 w-3" />
+                  Fiche à faire signer
+                </Link>
                 <Link
                   href={`/admin/factures/nouvelle?diagnostic=${encodeURIComponent(diagnostic.reference)}`}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-3 py-2 text-xs text-bone transition-colors hover:bg-ink-700"
