@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { PRICING, priceItem, sitePrice } from '@/app/(public)/reparation/data';
+import { sitePrice, type ModelPrices } from '@/app/(public)/reparation/data';
 import { buttonClass } from '@/components/ui/Button';
 import { HOME_DELAY, HOME_PROBLEMS, nextVisit, TRAVEL_FROM, travelCents } from '@/lib/deplacement';
 import { DiagnosticForm, type HomeChoice } from './DiagnosticForm';
@@ -10,19 +10,12 @@ import { COLORS, PROBLEM_OPTIONS } from './types';
 
 const OTHER_MODEL = 'Autre modèle';
 
-/** Modèles dont le prix est affiché sur le site : { brand: 'Apple', model: 'iPhone 13' }, … */
-const MODELS = PRICING.flatMap(({ brand, items }) => {
-  const [maker, range] = brand.split(' ');
-  const names = new Set(items.flatMap((item) => item.models?.flatMap(([list]) => list) ?? []));
-  return Array.from(names, (name) => ({ brand: maker, model: `${range} ${name}` }));
-});
-
 const field =
   'mt-1.5 w-full rounded-xl border border-ink/20 bg-bone px-3 py-3 text-base text-ink placeholder:text-ink-300 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
 const label = 'block min-w-0 text-sm font-medium text-ink';
 
 /** Prix total à domicile, déplacement compris, avant de donner ses coordonnées. Le formulaire prend ensuite sa place. */
-export function HomeBooking() {
+export function HomeBooking({ prices }: { prices: ModelPrices[] }) {
   const [model, setModel] = useState('');
   const [problem, setProblem] = useState('');
   const [town, setTown] = useState('');
@@ -34,11 +27,12 @@ export function HomeBooking() {
 
   if (choice) return <DiagnosticForm home={choice} />;
 
-  const known = MODELS.find((m) => m.model === model);
-  const pool = known ? [known] : model ? [] : MODELS;
-  const prices = pool.flatMap((m) => (problem ? [problem] : HOME_PROBLEMS).map((p) => sitePrice(m.brand, m.model, p) ?? Infinity));
-  const repair = Math.min(...prices); // Infinity : prix pas affiché pour ce choix
-  const exactRepair = Boolean(known && priceItem(known.brand, problem)?.models);
+  const models = prices.filter((m) => m.model);
+  const known = models.find((m) => m.model === model);
+  const pool = known ? [known] : model ? [] : models;
+  const amounts = pool.flatMap((m) => (problem ? [problem] : HOME_PROBLEMS).map((p) => sitePrice(prices, m.brand, m.model, p) ?? Infinity));
+  const repair = Math.min(...amounts); // Infinity : prix pas affiché pour ce choix
+  const exactRepair = Boolean(known?.prices[problem]);
   const travel = town ? travelCents(town) : TRAVEL_FROM * 100;
   const total = travel === null ? Infinity : repair + travel / 100;
   const euros = (amount: number, exact: boolean) => (amount === Infinity ? 'avant la visite' : `${exact ? '' : 'dès '}${amount} €`);
@@ -46,7 +40,7 @@ export function HomeBooking() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const color = String(new FormData(event.currentTarget).get('color'));
-    setChoice({ ...known, color, problem, town });
+    setChoice({ brand: known?.brand, model: known?.model, color, problem, town });
   }
 
   return (
@@ -58,8 +52,12 @@ export function HomeBooking() {
             <option value="" disabled>
               Choisissez…
             </option>
-            {MODELS.map((m) => (
-              <option key={m.model}>{m.model}</option>
+            {Array.from(new Set(models.map((m) => m.brand)), (brand) => (
+              <optgroup key={brand} label={brand}>
+                {models.filter((m) => m.brand === brand).map((m) => (
+                  <option key={m.model}>{m.model}</option>
+                ))}
+              </optgroup>
             ))}
             <option>{OTHER_MODEL}</option>
           </select>

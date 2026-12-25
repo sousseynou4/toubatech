@@ -13,6 +13,7 @@ import { isAiReport } from '@/lib/ai-diagnostic';
 import { partsFor, siteTotalCents, type PartPrice } from '@/lib/crm';
 import { travelLabel } from '@/lib/deplacement';
 import { originLabel } from '@/lib/origin';
+import { readPrices } from '@/lib/tarifs';
 import {
   DEVICE_LABELS,
   PROBLEM_LABELS,
@@ -130,7 +131,7 @@ export default async function DiagnosticDetailPage({
     notFound();
   }
   const aiReport = isAiReport(diagnostic.ai_report) ? diagnostic.ai_report : null;
-  const [messages, parts] = await Promise.all([getMessages(diagnostic.id), getParts(diagnostic)]);
+  const [messages, parts, prices] = await Promise.all([getMessages(diagnostic.id), getParts(diagnostic), readPrices()]);
   const hasColor = ['smartphone', 'tablette'].includes(diagnostic.device);
 
   return (
@@ -230,19 +231,21 @@ export default async function DiagnosticDetailPage({
               )}
             </Card>
 
-            <Card title="Prix et marge" eyebrowAccent>
-              <PriceCard
-                diagnosticId={diagnostic.id}
-                initial={{
-                  price: diagnostic.price_cents ?? null,
-                  travel: diagnostic.travel_cents ?? null,
-                  part: diagnostic.part_cost_cents ?? null,
-                  supplier: diagnostic.part_supplier ?? '',
-                }}
-                siteTotal={siteTotalCents(diagnostic.brand, diagnostic.model, diagnostic.problems)}
-                parts={parts}
-              />
-            </Card>
+            <section id="prix">
+              <Card title="Prix et marge" eyebrowAccent>
+                <PriceCard
+                  diagnosticId={diagnostic.id}
+                  initial={{
+                    price: diagnostic.price_cents ?? null,
+                    travel: diagnostic.travel_cents ?? null,
+                    part: diagnostic.part_cost_cents ?? null,
+                    supplier: diagnostic.part_supplier ?? '',
+                  }}
+                  siteTotal={siteTotalCents(prices, diagnostic.brand, diagnostic.model, diagnostic.problems)}
+                  parts={parts}
+                />
+              </Card>
+            </section>
 
             <section id="message">
               <Card title="Message au client" eyebrowAccent>

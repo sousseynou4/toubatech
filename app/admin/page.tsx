@@ -31,7 +31,7 @@ export default async function AdminDashboardPage() {
   if (!crm) return <ReadError title="Tableau de bord" />;
 
   const today = todayParis();
-  const average = averageRepair(crm.requests, crm.parts);
+  const average = averageRepair(crm.requests, crm.parts, crm.prices);
   const origins = countOrigins(crm.requests);
 
   return (

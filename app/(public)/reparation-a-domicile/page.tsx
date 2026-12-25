@@ -6,6 +6,7 @@ import { TravelGrid } from '@/components/home/TravelGrid';
 import { Section } from '@/components/ui/Section';
 import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, SITE_URL } from '@/lib/site';
+import { readPrices } from '@/lib/tarifs';
 import { OFFER, type FAQItem } from '../reparation/data';
 import { FAQAccordion } from '../reparation/FAQAccordion';
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { title: 'Vous voyez le prix', text: "Modèle, panne, commune : le prix total s'affiche tout de suite, déplacement compris." },
+  { title: 'Vous voyez le prix', text: "Modèle, panne, commune : le prix total s'affiche, déplacement compris. S'il manque pour votre modèle, vous le recevez avant la visite." },
   { title: 'Vous acceptez par message', text: "Nous confirmons le prix et l'heure par email ou SMS. Vous répondez « J'accepte »." },
   { title: 'Le technicien répare chez vous', text: 'Il remplace la pièce et teste le téléphone avec vous. Vous payez à la fin.' },
 ];
@@ -88,7 +89,7 @@ const jsonLd = {
   ],
 };
 
-export default function HomeRepairPage() {
+export default async function HomeRepairPage() {
   const facts = ["Garantie 12 mois, pièce et main-d'œuvre", 'Vous payez une fois le téléphone réparé', `${OFFER.label}, demandée avant la visite`];
 
   return (
@@ -109,7 +110,7 @@ export default function HomeRepairPage() {
             </p>
           </div>
           <div className="lg:row-span-2">
-            <HomeBooking />
+            <HomeBooking prices={await readPrices()} />
           </div>
           <div>
             <a href={`tel:${BUSINESS.telephone}`} className="inline-flex min-h-11 items-center gap-2.5 text-[17px] font-medium text-ink underline underline-offset-4">

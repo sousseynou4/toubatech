@@ -85,78 +85,86 @@ export const SERVICES: RepairService[] = [
   },
 ];
 
-export interface PriceItem {
-  service: string;
-  problem: string; // clé de la panne dans le formulaire
-  price: number; // EUR, "starting from"
-  models?: ModelPrice[];
-  note?: string;
-}
+/** Pannes qui ont un prix affiché, dans l'ordre de la grille ; les clés sont celles du formulaire. */
+export const PRICED_REPAIRS: Record<string, string> = {
+  ecran: 'Remplacement écran',
+  batterie: 'Remplacement batterie',
+  charge: 'Connecteur de charge',
+  'vitre-arriere': 'Vitre arrière',
+  oxydation: 'Désoxydation',
+  'micro-soudure': 'Micro-soudure',
+};
 
-type ModelPrice = [names: string[], price: number];
-
-/** Prix par modèle : la note affichée en découle, l'admin s'en sert pour proposer un prix et calculer la marge. */
-const byModel = (...models: ModelPrice[]) => ({
-  models,
-  note: models.map(([names, price]) => `${names.join(', ')} : ${price} €`).join(' · '),
-});
-
-export interface PriceCatalog {
+/** Prix d'un téléphone par panne, en euros entiers. `model` vide : tous les autres modèles de la marque. */
+export interface ModelPrices {
   brand: string;
-  popular: string;
-  items: PriceItem[];
+  model: string;
+  prices: Record<string, number>;
 }
 
 /**
- * Indicative prices — always "à partir de".
- * Final price always confirmed by diagnostic.
- *
- * Écrans, batteries et connecteur alignés sur le marché relevé le 24/12/2026
- * (SLM Mobiles à Vannes, WeFix, Samsung ; prix TTC avant bonus réparation).
+ * Grille de secours : les vrais prix se règlent dans Admin › Tarifs (lib/tarifs.ts).
+ * Alignée sur le marché relevé le 24/12/2026 (SLM Mobiles à Vannes, WeFix, Samsung ; prix TTC avant bonus réparation).
  */
-export const PRICING: PriceCatalog[] = [
-  {
-    brand: 'Apple iPhone',
-    popular: 'Du SE au 15 Pro Max',
-    items: [
-      { service: 'Remplacement écran', problem: 'ecran', price: 79, ...byModel([['XR', '11'], 79], [['12'], 119], [['13'], 129], [['14'], 139]) },
-      { service: 'Remplacement batterie', problem: 'batterie', price: 69, ...byModel([['XR', '11'], 69], [['12', '13'], 79], [['14', '15'], 89]) },
-      { service: 'Connecteur de charge', problem: 'charge', price: 69, ...byModel([['XR', '11'], 69], [['12', '13', '14'], 99]) },
-      { service: 'Désoxydation', problem: 'oxydation', price: 89 },
-      { service: 'Micro-soudure', problem: 'micro-soudure', price: 120, note: 'Devis personnalisé' },
-    ],
-  },
-  {
-    brand: 'Samsung Galaxy',
-    popular: 'Série S, A, Note, Z Flip / Fold',
-    items: [
-      { service: 'Remplacement écran', problem: 'ecran', price: 109, ...byModel([['A16'], 109], [['A15'], 114], [['A14'], 124], [['A54'], 144], [['S22'], 214]) },
-      { service: 'Remplacement batterie', problem: 'batterie', price: 79, note: 'Selon modèle' },
-      { service: 'Vitre arrière', problem: 'vitre-arriere', price: 45 },
-      { service: 'Désoxydation', problem: 'oxydation', price: 89 },
-      { service: 'Micro-soudure', problem: 'micro-soudure', price: 130, note: 'Devis personnalisé' },
-    ],
-  },
+export const DEFAULT_PRICES: ModelPrices[] = [
+  { brand: 'Apple', model: 'iPhone 11', prices: { ecran: 79, batterie: 69, charge: 69 } },
+  { brand: 'Apple', model: 'iPhone 12', prices: { ecran: 119, batterie: 79, charge: 99 } },
+  { brand: 'Apple', model: 'iPhone 13', prices: { ecran: 129, batterie: 79, charge: 99 } },
+  { brand: 'Apple', model: 'iPhone 14', prices: { ecran: 139, batterie: 89, charge: 99 } },
+  { brand: 'Apple', model: 'iPhone 15', prices: { batterie: 89 } },
+  { brand: 'Apple', model: 'iPhone XR', prices: { ecran: 79, batterie: 69, charge: 69 } },
+  { brand: 'Apple', model: '', prices: { oxydation: 89, 'micro-soudure': 120 } },
+  { brand: 'Samsung', model: 'Galaxy A14', prices: { ecran: 124 } },
+  { brand: 'Samsung', model: 'Galaxy A15', prices: { ecran: 114 } },
+  { brand: 'Samsung', model: 'Galaxy A16', prices: { ecran: 109 } },
+  { brand: 'Samsung', model: 'Galaxy A54', prices: { ecran: 144 } },
+  { brand: 'Samsung', model: 'Galaxy S22', prices: { ecran: 214 } },
+  { brand: 'Samsung', model: '', prices: { batterie: 79, 'vitre-arriere': 45, oxydation: 89, 'micro-soudure': 130 } },
 ];
+
+/** Gamme de téléphones de la marque : « iPhone 13 », et « 13 » sous le titre « Apple iPhone ». */
+export const RANGES: Record<string, string> = { Apple: 'iPhone', Samsung: 'Galaxy' };
+
+export interface PriceCatalog {
+  title: string;
+  items: { service: string; problem: string; price: number; note?: string }[];
+}
+
+/** Grille à afficher : une carte par marque, une ligne par panne avec le prix le plus bas, puis le détail par modèle. */
+export function priceCatalogs(rows: ModelPrices[]): PriceCatalog[] {
+  return Array.from(new Set(rows.map((r) => r.brand)))
+    .map((brand) => ({
+      title: [brand, RANGES[brand]].filter(Boolean).join(' '),
+      items: Object.entries(PRICED_REPAIRS).flatMap(([problem, service]) => {
+        const priced = rows.filter((r) => r.brand === brand && r.prices[problem]).sort((a, b) => a.prices[problem] - b.prices[problem]);
+        if (!priced.length) return [];
+        const names = new Map<number, string[]>();
+        for (const { model, prices } of priced) {
+          const name = model.replace(`${RANGES[brand] ?? brand} `, '') || 'autres modèles';
+          names.set(prices[problem], [...(names.get(prices[problem]) ?? []), name]);
+        }
+        const list = Array.from(names, ([price, models]) => `${models.join(', ')} : ${price} €`).join(' · ');
+        const detail = list.replace(/([^,·]) /g, '$1\u00a0'); // à la ligne après une virgule ou un point, jamais dans « 13 Pro Max : 249 € »
+        const note = priced.some((r) => r.model) ? detail : problem === 'micro-soudure' ? 'Devis personnalisé' : undefined;
+        return [{ service, problem, price: priced[0].prices[problem], note }];
+      }),
+    }))
+    .filter((catalog) => catalog.items.length > 0);
+}
 
 /** « Apple iPhone 13 Pro », « iphone13 pro 128 Go » → « 13pro » */
 export function modelKey(model: string): string {
   return model
     .toLowerCase()
-    .replace(/\d+ ?(go|gb)\b|\b[45]g\b|apple|iphone|samsung|galaxy/g, '')
+    .replace(/\d+ ?(go|gb)\b|\b[45]g\b|apple|iphone|samsung|galaxy|google|xiaomi|oneplus|huawei|sony|honor|oppo/g, '')
     .replace(/[^a-z0-9+]/g, '');
 }
 
-/** Ligne de la grille pour cette marque (« Apple ») et cette panne. */
-export const priceItem = (brand: string, problem: string) =>
-  PRICING.find((c) => c.brand.split(' ')[0] === brand)?.items.find((i) => i.problem === problem);
-
-/** Prix public d'une panne sur ce modèle, en euros ; null si le site ne l'affiche pas. */
-export function sitePrice(brand: string, model: string, problem: string): number | null {
-  const item = priceItem(brand, problem);
-  if (!item?.models) return item?.price ?? null;
+/** Prix affiché pour ce modèle, sinon celui des « autres modèles » de la marque ; null si le site n'en affiche pas. */
+export function sitePrice(rows: ModelPrices[], brand: string, model: string, problem: string): number | null {
   const key = modelKey(model);
-  return item.models.find(([names]) => names.some((name) => modelKey(name) === key))?.[1] ?? null;
+  const own = rows.filter((r) => r.brand === brand && r.prices[problem]);
+  return (own.find((r) => r.model && modelKey(r.model) === key) ?? own.find((r) => !r.model))?.prices[problem] ?? null;
 }
 
 /**

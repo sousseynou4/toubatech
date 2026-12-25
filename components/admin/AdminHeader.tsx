@@ -7,6 +7,7 @@ const NAV = [
   { href: '/admin/factures', label: 'Factures' },
   { href: '/admin/comptes', label: 'Comptes' },
   { href: '/admin/previsions', label: 'Prévisions' },
+  { href: '/admin/tarifs', label: 'Tarifs' },
   { href: '/admin/prix-pieces', label: 'Prix des pièces' },
 ];
 

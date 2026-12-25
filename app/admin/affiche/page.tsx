@@ -1,13 +1,16 @@
+import Link from 'next/link';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { PrintButton } from '@/components/admin/PrintButton';
-import { PRICING } from '@/app/(public)/reparation/data';
+import { priceCatalogs } from '@/app/(public)/reparation/data';
 import { TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS, LEGAL } from '@/lib/site';
+import { readPrices } from '@/lib/tarifs';
 
 export const metadata = { title: 'Affiche horaires et tarifs — TOUBA TECH' };
 
 /** Horaires, contact et prix à afficher à l'atelier (label QualiRépar, 6.1.6) : toujours ceux du site. */
-export default function PricePosterPage() {
+export default async function PricePosterPage() {
+  const catalogs = priceCatalogs(await readPrices());
   return (
     <>
       <div className="print:hidden">
@@ -17,7 +20,8 @@ export default function PricePosterPage() {
       <div className="mx-auto max-w-5xl px-3 py-8 md:px-8 print:p-0">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 px-2 print:hidden">
           <p className="max-w-xl text-sm text-ink-500">
-            À imprimer et à coller à l&apos;entrée de l&apos;atelier. Les prix sont ceux du site : réimprimez l&apos;affiche quand ils changent.
+            À imprimer et à coller à l&apos;entrée de l&apos;atelier. Les prix sont ceux du site : réimprimez l&apos;affiche quand ils changent.{' '}
+            <Link href="/admin/tarifs" className="text-ink underline underline-offset-4">Changer un prix ou ajouter un modèle</Link>
           </p>
           <PrintButton />
         </div>
@@ -34,9 +38,9 @@ export default function PricePosterPage() {
             </p>
           </header>
 
-          {PRICING.map((catalog) => (
-            <table key={catalog.brand} className="mt-4 w-full border-collapse">
-              <caption className="pb-1 text-left text-lg font-semibold text-ink">{catalog.brand}</caption>
+          {catalogs.map((catalog) => (
+            <table key={catalog.title} className="mt-4 w-full border-collapse">
+              <caption className="pb-1 text-left text-lg font-semibold text-ink">{catalog.title}</caption>
               <tbody>
                 {catalog.items.map((item) => (
                   <tr key={item.service} className="border-t border-ink/15 align-top">

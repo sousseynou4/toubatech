@@ -7,7 +7,8 @@ import { HeroDevice } from '@/components/home/HeroDevice';
 import { TravelGrid } from '@/components/home/TravelGrid';
 import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS } from '@/lib/site';
-import { OFFER, PRICING, type PriceCatalog } from './reparation/data';
+import { readPrices } from '@/lib/tarifs';
+import { OFFER, priceCatalogs } from './reparation/data';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -27,18 +28,20 @@ export default function HomePage() {
 }
 
 /* ─────────────────────────────────  HERO  ───────────────────────────────── */
-// Prix lus dans la grille de /reparation : un intitulé renommé fait échouer la construction du site,
-// jamais afficher un prix faux.
-const priceOf = (catalog: PriceCatalog, service: string) => catalog.items.find((i) => i.service === service)!.price;
-const [IPHONE, SAMSUNG] = PRICING;
 const HERO_PRICES = [
-  { label: 'Écran iPhone', price: priceOf(IPHONE, 'Remplacement écran') },
-  { label: 'Batterie iPhone', price: priceOf(IPHONE, 'Remplacement batterie') },
-  { label: 'Charge iPhone', price: priceOf(IPHONE, 'Connecteur de charge') },
-  { label: 'Écran Samsung', price: priceOf(SAMSUNG, 'Remplacement écran') },
+  { label: 'Écran iPhone', title: 'Apple iPhone', problem: 'ecran' },
+  { label: 'Batterie iPhone', title: 'Apple iPhone', problem: 'batterie' },
+  { label: 'Charge iPhone', title: 'Apple iPhone', problem: 'charge' },
+  { label: 'Écran Samsung', title: 'Samsung Galaxy', problem: 'ecran' },
 ];
 
-function Hero() {
+async function Hero() {
+  const catalogs = priceCatalogs(await readPrices());
+  // Un prix retiré de la grille disparaît aussi d'ici.
+  const prices = HERO_PRICES.flatMap(({ label, title, problem }) => {
+    const price = catalogs.find((c) => c.title === title)?.items.find((i) => i.problem === problem)?.price;
+    return price ? [{ label, price }] : [];
+  });
   return (
     <section className="relative overflow-hidden">
       {/* Background atmosphere */}
@@ -60,7 +63,7 @@ function Hero() {
             </p>
 
             <ul className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
-              {HERO_PRICES.map((item) => (
+              {prices.map((item) => (
                 <li key={item.label} className="bg-bone px-4 py-3">
                   <p className="text-[13px] text-ink-500">{item.label}</p>
                   <p className="mt-0.5 whitespace-nowrap text-ink">

@@ -2,7 +2,7 @@
  * Suivi de l'activité : marge d'une réparation, prévision du mois, clients, choses à faire et budget pub.
  * Calculs purs (ni base ni navigateur), contrôlés par lib/crm.test.cjs. Montants en centimes.
  */
-import { modelKey, OFFER, sitePrice } from '@/app/(public)/reparation/data';
+import { modelKey, OFFER, sitePrice, type ModelPrices } from '@/app/(public)/reparation/data';
 import { cashTotals, type Movement } from './comptes';
 import { formatEuros, invoiceState, remainingCents, type InvoicePayment, type InvoiceRow } from './invoice';
 import type { DiagnosticStatus } from './labels';
@@ -27,11 +27,11 @@ export function leftCents(incomeCents: number, partCents = 0): number {
 /* ─────────────────────────────  Prix publics et prix des pièces  ───────────────────────────── */
 
 /** Prix public de toute la demande, remise sur la 2e réparation comprise ; null dès qu'un prix manque. */
-export function siteTotalCents(brand: string, model: string, problems: string[]): number | null {
-  const prices = problems.map((p) => sitePrice(brand, model, p) ?? NaN);
-  const sum = prices.reduce((a, b) => a + b, 0);
-  if (!prices.length || Number.isNaN(sum)) return null;
-  return Math.round((sum - (prices.length > 1 ? OFFER.rate * Math.min(...prices) : 0)) * 100);
+export function siteTotalCents(prices: ModelPrices[], brand: string, model: string, problems: string[]): number | null {
+  const euros = problems.map((p) => sitePrice(prices, brand, model, p) ?? NaN);
+  const sum = euros.reduce((a, b) => a + b, 0);
+  if (!euros.length || Number.isNaN(sum)) return null;
+  return Math.round((sum - (euros.length > 1 ? OFFER.rate * Math.min(...euros) : 0)) * 100);
 }
 
 /** Pannes qui demandent d'acheter une pièce, avec le nom de cette pièce. */
@@ -70,13 +70,13 @@ export function partCostCents(parts: PartPrice[], brand: string, model: string, 
 }
 
 /** Réparation moyenne : vos prix publics et la pièce la moins chère relevée pour chacun. */
-export function typicalRepair(parts: PartPrice[]): { price: number; part: number; count: number } {
+export function typicalRepair(parts: PartPrice[], prices: ModelPrices[]): { price: number; part: number; count: number } {
   const jobs = new Map(parts.map((p) => [`${p.brand}/${modelKey(p.model)}/${p.problem}`, p]));
   let price = 0;
   let part = 0;
   let count = 0;
   for (const { brand, model, problem } of jobs.values()) {
-    const euros = sitePrice(brand, model, problem);
+    const euros = sitePrice(prices, brand, model, problem);
     if (euros === null) continue;
     price += euros * 100;
     part += partCostCents(parts, brand, model, [problem]) ?? 0;
@@ -147,10 +147,11 @@ export interface CrmData {
   invoices: CrmInvoice[];
   movements: Movement[];
   parts: PartPrice[];
+  prices: ModelPrices[];
 }
 
 /** Compte du mois et ce qui devrait encore arriver : factures impayées, travaux acceptés, devis en attente. */
-export function monthForecast({ requests, invoices, movements, parts }: CrmData, today: string, now = Date.now()) {
+export function monthForecast({ requests, invoices, movements, parts, prices }: CrmData, today: string, now = Date.now()) {
   const month = today.slice(0, 7);
   const collected = cashTotals(movements, month).income;
   // Les cotisations sont calculées ici : leur paiement saisi en dépense compterait double.
@@ -165,7 +166,7 @@ export function monthForecast({ requests, invoices, movements, parts }: CrmData,
   let unpriced = 0;
   for (const r of requests) {
     if (invoiced.has(r.reference) || r.status === 'completed' || r.status === 'cancelled' || isStale(r, now)) continue;
-    const price = r.price_cents ?? siteTotalCents(r.brand, r.model, r.problems);
+    const price = r.price_cents ?? siteTotalCents(prices, r.brand, r.model, r.problems);
     if (price === null) {
       unpriced++;
       continue;
@@ -196,9 +197,9 @@ export function monthForecast({ requests, invoices, movements, parts }: CrmData,
 }
 
 /** Prix et pièce d'une réparation moyenne : vos 90 derniers jours, ou la grille du site tant qu'il y a moins de 5 dossiers complets. */
-export function averageRepair(requests: CrmRequest[], parts: PartPrice[], now = Date.now()) {
+export function averageRepair(requests: CrmRequest[], parts: PartPrice[], prices: ModelPrices[], now = Date.now()) {
   const done = requests.filter((r) => isWon(r) && r.price_cents !== null && r.part_cost_cents !== null && daysSince(r.created_at, now) <= 90);
-  if (done.length < 5) return { ...typicalRepair(parts), measured: false };
+  if (done.length < 5) return { ...typicalRepair(parts, prices), measured: false };
   const mean = (pick: (r: CrmRequest) => number) => Math.round(done.reduce((sum, r) => sum + pick(r), 0) / done.length);
   return { price: mean((r) => r.price_cents!), part: mean((r) => r.part_cost_cents!), count: done.length, measured: true };
 }

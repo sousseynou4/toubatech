@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { DeleteEntryButton } from '@/components/admin/comptes/DeleteEntryButton';
 import { PartPriceForm } from '@/components/admin/crm/PartPriceForm';
@@ -6,6 +7,7 @@ import { sitePrice } from '@/app/(public)/reparation/data';
 import { leftCents, PART_LABELS, type PartPrice } from '@/lib/crm';
 import { formatDateFr, formatEuros } from '@/lib/invoice';
 import { getServerSupabase, readAll } from '@/lib/supabase';
+import { readPrices } from '@/lib/tarifs';
 
 export const metadata = { title: 'Prix des pièces — Admin TOUBA TECH' };
 
@@ -17,6 +19,7 @@ export default async function PartPricesPage() {
     getServerSupabase().from('part_prices').select('id, supplier, brand, model, problem, quality, price_cents, checked_on').order('id').range(from, to)
   ).catch((error) => console.error('[admin/prix-pieces] read failed:', error));
   if (!parts) return <ReadError title="Prix des pièces" />;
+  const prices = await readPrices();
 
   const order = Object.keys(PART_LABELS);
   const models = new Map<string, PartPrice[]>();
@@ -37,6 +40,7 @@ export default async function PartPricesPage() {
           <p className="mt-1 max-w-2xl text-sm text-ink-500">
             Ce que vous payez chez vos fournisseurs. Tapez le prix TVA comprise, vous ne la récupérez pas : sur un compte pro
             affiché hors taxes, ajoutez 20 %. Ces prix servent à calculer vos marges et ne sont jamais montrés aux clients.
+            Les prix que paient vos clients sont dans <Link href="/admin/tarifs" className="text-ink underline underline-offset-4">Tarifs</Link>.
           </p>
         </div>
 
@@ -53,7 +57,7 @@ export default async function PartPricesPage() {
             <h2 className="text-[15px] font-medium tracking-tight text-ink">{name}</h2>
             <ul className="mt-2 divide-y divide-ink/8 rounded-2xl border border-ink/10 bg-bone">
               {list.map((p) => {
-                const site = sitePrice(p.brand, p.model, p.problem);
+                const site = sitePrice(prices, p.brand, p.model, p.problem);
                 const left = site === null ? null : leftCents(site * 100, p.price_cents);
                 return (
                   <li key={p.id} className="px-4 py-3">

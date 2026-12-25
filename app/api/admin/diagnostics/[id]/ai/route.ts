@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { getServerSupabase } from '@/lib/supabase';
 import { analyzeDiagnostic, type DiagnosticForAi, type PartForAi } from '@/lib/ai-diagnostic';
 import { partsFor, type PartPrice } from '@/lib/crm';
+import { readPrices } from '@/lib/tarifs';
 
 export const runtime = 'nodejs';
 // shortcut: 60 s = plafond du plan Vercel Hobby sans Fluid ; l'analyse prend ~15-40 s. Passer en tâche de fond si ça déborde.
@@ -46,7 +47,8 @@ export async function POST(_request: NextRequest, { params }: { params: { id: st
 
   let report;
   try {
-    report = await analyzeDiagnostic(d as DiagnosticForAi, (parts ?? []) as PartForAi[], partsFor((costs ?? []) as PartPrice[], d.brand, d.model, d.problems));
+    const known = partsFor((costs ?? []) as PartPrice[], d.brand, d.model, d.problems);
+    report = await analyzeDiagnostic(d as DiagnosticForAi, (parts ?? []) as PartForAi[], known, await readPrices());
   } catch (err) {
     console.error('[admin/ai] analysis failed:', err);
     let msg = err instanceof Error ? err.message : 'erreur inconnue';

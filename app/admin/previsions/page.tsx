@@ -28,7 +28,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: { o
   const today = todayParis();
   const f = monthForecast(crm, today);
   const ads = adResults(crm.requests, crm.movements);
-  const average = averageRepair(crm.requests, crm.parts);
+  const average = averageRepair(crm.requests, crm.parts, crm.prices);
   const margin = leftCents(average.price, average.part);
   const recent = recentRepairs(crm.requests);
 

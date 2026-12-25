@@ -19,14 +19,15 @@ function getEnv(name: string): string {
   return value;
 }
 
-export function getServerSupabase() {
+/** `cached` : lecture faite dans unstable_cache, qui garde le résultat lui-même et refuse « no-store ». */
+export function getServerSupabase(cached = false) {
   return createClient(
     getEnv('NEXT_PUBLIC_SUPABASE_URL'),
     getEnv('SUPABASE_SERVICE_ROLE_KEY'),
     {
       auth: { persistSession: false, autoRefreshToken: false },
       // Sans no-store, Next garde les lectures un an : factures invisibles, produits retirés toujours en ligne.
-      global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
+      global: cached ? {} : { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
     }
   );
 }

@@ -35,9 +35,12 @@ export default async function RepairSheetPage({ params }: { params: { reference:
             Remplissez la fiche avec le client et faites-le signer au doigt. Touchez ensuite « Imprimer / PDF », gardez le PDF et
             envoyez-le au client : rien n&apos;est enregistré sur cette page. Vous pouvez aussi l&apos;imprimer et la remplir au stylo.
           </p>
+          <Link href={`/admin/${request.reference}#prix`} className="py-2 text-sm text-ink underline underline-offset-4">
+            Modifier le prix
+          </Link>
           {sheetTotal(request).total === null && (
             <p role="alert" className="w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Il manque un montant. Enregistrez le prix et les frais dans « Prix et marge » sur la demande, puis revenez ici.
+              Il manque un montant. Touchez « Modifier le prix », enregistrez le prix et les frais, puis revenez ici.
             </p>
           )}
         </div>

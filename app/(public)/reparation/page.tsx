@@ -19,8 +19,9 @@ import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM } from '@/lib/deplacement';
 import { BUSINESS, SITE_URL } from '@/lib/site';
+import { readPrices } from '@/lib/tarifs';
 import { FAQAccordion } from './FAQAccordion';
-import { SERVICES, PRICING, OFFER, PROCESS_STEPS, FAQ, type RepairService } from './data';
+import { SERVICES, OFFER, PROCESS_STEPS, FAQ, priceCatalogs, type PriceCatalog, type RepairService } from './data';
 
 export const metadata: Metadata = {
   title: 'Réparation smartphone, tablette & ordinateur à Lorient — Morbihan',
@@ -310,7 +311,8 @@ function Process() {
 }
 
 /* ─────────────────────────────────  PRICING  ───────────────────────────────── */
-function Pricing() {
+async function Pricing() {
+  const catalogs = priceCatalogs(await readPrices());
   return (
     <Section id="tarifs">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -333,8 +335,8 @@ function Pricing() {
       </div>
 
       <div className="mt-14 grid gap-4 md:grid-cols-2">
-        {PRICING.map((catalog) => (
-          <PriceCard key={catalog.brand} catalog={catalog} />
+        {catalogs.map((catalog) => (
+          <PriceCard key={catalog.title} catalog={catalog} />
         ))}
       </div>
 
@@ -350,12 +352,11 @@ function Pricing() {
   );
 }
 
-function PriceCard({ catalog }: { catalog: typeof PRICING[number] }) {
+function PriceCard({ catalog }: { catalog: PriceCatalog }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-ink/10 bg-bone">
       <div className="border-b border-ink/8 bg-mist/40 px-7 py-5 md:px-8">
-        <h3 className="text-[17px] font-medium tracking-tight text-ink">{catalog.brand}</h3>
-        <p className="mt-1 text-xs text-ink-400">{catalog.popular}</p>
+        <h3 className="text-[17px] font-medium tracking-tight text-ink">{catalog.title}</h3>
       </div>
       <ul className="divide-y divide-ink/8">
         {catalog.items.map((item) => (
