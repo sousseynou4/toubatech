@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Phone } from 'lucide-react';
 import { DiagnosticForm } from '@/components/diagnostic/DiagnosticForm';
 import { BUSINESS } from '@/lib/site';
+import { readZones } from '@/lib/tarifs';
 
 export const metadata: Metadata = {
   title: 'Prix de réparation en ligne, devis gratuit à Lorient',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/diagnostic' },
 };
 
-export default function DiagnosticPage() {
+export default async function DiagnosticPage() {
   return (
     <section className="relative">
       <div className="absolute inset-x-0 top-0 h-80 gradient-mesh [mask-image:linear-gradient(black,transparent)]" aria-hidden="true" />
@@ -27,7 +28,7 @@ export default function DiagnosticPage() {
           </a>
         </p>
         <div className="mt-7 md:mt-10">
-          <DiagnosticForm />
+          <DiagnosticForm zones={await readZones()} />
         </div>
       </div>
     </section>

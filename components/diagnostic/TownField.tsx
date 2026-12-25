@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { TRAVEL_ZONES, travelCents } from '@/lib/deplacement';
+import { travelCents, type TravelZone } from '@/lib/deplacement';
 
 export const OTHER = 'Autre commune';
 
-export function TownOptions() {
+export function TownOptions({ zones }: { zones: TravelZone[] }) {
   return (
     <>
       <option value="" disabled>
         Choisissez…
       </option>
-      {TRAVEL_ZONES.map((zone) => (
+      {zones.map((zone) => (
         <optgroup key={zone.euros} label={`Déplacement ${zone.euros} €`}>
           {zone.towns.map((name) => (
             <option key={name} value={name}>
@@ -29,9 +29,9 @@ export function TownOptions() {
  * Commune du client et frais de déplacement.
  * Hors grille, un second champ du même nom demande la commune : dans un FormData, le dernier l'emporte.
  */
-export function TownField({ inputClass, initial = '' }: { inputClass: string; initial?: string }) {
+export function TownField({ zones, inputClass, initial = '' }: { zones: TravelZone[]; inputClass: string; initial?: string }) {
   const [town, setTown] = useState(initial);
-  const cents = travelCents(town);
+  const cents = travelCents(zones, town);
   const label = 'block text-sm font-medium text-ink';
 
   return (
@@ -39,7 +39,7 @@ export function TownField({ inputClass, initial = '' }: { inputClass: string; in
       <label className={label}>
         Votre commune
         <select name="city" required value={town} onChange={(e) => setTown(e.target.value)} className={inputClass}>
-          <TownOptions />
+          <TownOptions zones={zones} />
         </select>
       </label>
       {town === OTHER && (

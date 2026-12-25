@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalLayout } from '@/components/legal/LegalLayout';
 import { MediationNotice } from '@/components/legal/MediationNotice';
-import { TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS, LEGAL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -289,16 +288,11 @@ export default function CGVPage() {
       <h2>Article 12 — Réparation à domicile</h2>
       <p>
         TOUBA TECH répare les téléphones au domicile du Client (écran, batterie, connecteur de
-        charge), du lundi au samedi sauf jours fériés. Les frais de déplacement s'ajoutent au prix de la réparation :
+        charge), du lundi au samedi sauf jours fériés. Les frais de déplacement s'ajoutent au prix de
+        la réparation. Ils dépendent de la commune : la{' '}
+        <a href="/reparation-a-domicile#deplacement">liste des frais par commune</a> est sur le site,
+        et le montant est indiqué au Client avant son accord.
       </p>
-      <ul>
-        {TRAVEL_ZONES.map((zone) => (
-          <li key={zone.euros}>
-            <strong>{zone.euros} € :</strong> {zone.towns.join(', ')} ;
-          </li>
-        ))}
-        <li>autres communes : montant indiqué dans le devis.</li>
-      </ul>
       <p>
         Le Client accepte par écrit (e-mail ou SMS), avant la visite, le prix de la réparation et
         celui du déplacement. Cette acceptation vaut commande avec obligation de paiement ; le

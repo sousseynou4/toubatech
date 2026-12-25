@@ -5,9 +5,9 @@ import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { HeroDevice } from '@/components/home/HeroDevice';
 import { TravelGrid } from '@/components/home/TravelGrid';
-import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
+import { HOME_DELAY, travelFacts } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS } from '@/lib/site';
-import { readPrices } from '@/lib/tarifs';
+import { readPrices, readZones } from '@/lib/tarifs';
 import { OFFER, priceCatalogs } from './reparation/data';
 
 export const metadata: Metadata = {
@@ -37,6 +37,7 @@ const HERO_PRICES = [
 
 async function Hero() {
   const catalogs = priceCatalogs(await readPrices());
+  const { from } = travelFacts(await readZones());
   // Un prix retiré de la grille disparaît aussi d'ici.
   const prices = HERO_PRICES.flatMap(({ label, title, problem }) => {
     const price = catalogs.find((c) => c.title === title)?.items.find((i) => i.problem === problem)?.price;
@@ -59,7 +60,7 @@ async function Hero() {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-500">
-              Écran, batterie, charge : le technicien vient avec la pièce. Déplacement dès&nbsp;{TRAVEL_FROM}&nbsp;€, garantie 12&nbsp;mois.
+              Écran, batterie, charge : le technicien vient avec la pièce. Déplacement dès&nbsp;{from}, garantie 12&nbsp;mois.
             </p>
 
             <ul className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
@@ -196,7 +197,8 @@ function AtHome() {
 }
 
 /* ─────────────────────────────────  VALUE PROPS  ───────────────────────────────── */
-function ValueProps() {
+async function ValueProps() {
+  const { range, where } = travelFacts(await readZones());
   const items = [
     {
       number: '01',
@@ -209,7 +211,7 @@ function ValueProps() {
       number: '02',
       eyebrow: 'Service local',
       title: 'À Lorient, et chez vous',
-      description: `Le technicien vient dans ${OTHER_TOWNS} communes autour de Lorient, pour ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € de déplacement. Vous pouvez aussi passer à l'atelier ou envoyer votre appareil par colis.`,
+      description: `Le technicien vient ${where}, pour ${range} de déplacement. Vous pouvez aussi passer à l'atelier ou envoyer votre appareil par colis.`,
     },
     {
       number: '03',

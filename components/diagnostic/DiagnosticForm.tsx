@@ -15,7 +15,7 @@ import {
   Tablet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { HOME_DELAY, HOME_PROBLEMS, nextVisit } from '@/lib/deplacement';
+import { HOME_DELAY, HOME_PROBLEMS, nextVisit, type TravelZone } from '@/lib/deplacement';
 import { PICKUP_DESCRIPTIONS } from '@/lib/labels';
 import { visitOrigin } from '@/lib/origin';
 import { BUSINESS } from '@/lib/site';
@@ -67,7 +67,7 @@ const recapOf = (brand: unknown, model: unknown, problems: unknown[]) =>
  * L'étape 2 est désactivée tant qu'elle est cachée, sinon ses champs vides bloqueraient l'étape 1.
  * `home` : choix déjà faits dans le calculateur « à domicile ». Si le modèle est connu, il ne reste que les coordonnées.
  */
-export function DiagnosticForm({ home }: { home?: HomeChoice }) {
+export function DiagnosticForm({ home, zones }: { home?: HomeChoice; zones: TravelZone[] }) {
   const [step, setStep] = useState<1 | 2>(home?.model ? 2 : 1);
   const [device, setDevice] = useState<DeviceType>('smartphone');
   const [pickup, setPickup] = useState(home ? 'domicile' : '');
@@ -297,7 +297,7 @@ export function DiagnosticForm({ home }: { home?: HomeChoice }) {
               ? `Chez vous : le technicien vient ${step === 2 ? nextVisit(new Date()) : HOME_DELAY}, dès que vous acceptez le prix.`
               : "Chez vous, nous réparons l'écran, la batterie et le connecteur de charge des téléphones. Cette panne se répare à l'atelier."}
           </p>
-          {pickup === 'domicile' && <TownField inputClass={inputClass} initial={home?.town} />}
+          {pickup === 'domicile' && <TownField zones={zones} inputClass={inputClass} initial={home?.town} />}
 
           <div className="flex items-start gap-3 text-sm leading-relaxed text-ink-500">
             <input id="consent" name="consent" type="checkbox" required className="mt-1 h-4 w-4 flex-shrink-0 accent-ink" />

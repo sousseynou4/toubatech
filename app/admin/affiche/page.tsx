@@ -2,15 +2,15 @@ import Link from 'next/link';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { PrintButton } from '@/components/admin/PrintButton';
 import { priceCatalogs } from '@/app/(public)/reparation/data';
-import { TRAVEL_ZONES } from '@/lib/deplacement';
 import { BUSINESS, FULL_ADDRESS, LEGAL } from '@/lib/site';
-import { readPrices } from '@/lib/tarifs';
+import { readPrices, readZones } from '@/lib/tarifs';
 
 export const metadata = { title: 'Affiche horaires et tarifs — TOUBA TECH' };
 
 /** Horaires, contact et prix à afficher à l'atelier (label QualiRépar, 6.1.6) : toujours ceux du site. */
 export default async function PricePosterPage() {
   const catalogs = priceCatalogs(await readPrices());
+  const zones = await readZones();
   return (
     <>
       <div className="print:hidden">
@@ -62,7 +62,7 @@ export default async function PricePosterPage() {
               Chez vous : écran, batterie, connecteur de charge. Déplacement en plus
             </caption>
             <tbody>
-              {TRAVEL_ZONES.map((zone) => (
+              {zones.map((zone) => (
                 <tr key={zone.euros} className="border-t border-ink/15 align-top">
                   <th scope="row" className="py-1.5 pr-3 text-left font-normal">{zone.towns.join(', ')}</th>
                   <td className="whitespace-nowrap py-1.5 text-right">

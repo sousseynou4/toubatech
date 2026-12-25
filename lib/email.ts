@@ -27,6 +27,8 @@ const TEAM_EMAIL = process.env.RESEND_TEAM_NOTIFICATION_EMAIL;
 interface SendDiagnosticEmailsArgs {
   reference: string;
   data: DiagnosticPayload;
+  /** Frais notés sur la demande ; null : sur devis. */
+  travelCents: number | null;
 }
 
 interface EmailResult {
@@ -43,6 +45,7 @@ interface EmailResult {
 export async function sendDiagnosticEmails({
   reference,
   data,
+  travelCents,
 }: SendDiagnosticEmailsArgs): Promise<EmailResult> {
   const resend = getResend();
   const errors: string[] = [];
@@ -65,6 +68,7 @@ export async function sendDiagnosticEmails({
         incidentDetails: data.incidentDetails,
         pickup: data.pickup,
         city: data.city,
+        travelCents,
         preferredDate: data.preferredDate || '',
         preferredTime: data.preferredTime,
       })
@@ -83,6 +87,7 @@ export async function sendDiagnosticEmails({
         incidentDetails: data.incidentDetails,
         pickup: data.pickup,
         city: data.city,
+        travelCents,
         preferredDate: data.preferredDate || '',
         preferredTime: data.preferredTime,
       }),
@@ -131,6 +136,7 @@ export async function sendDiagnosticEmails({
           incidentDetails: data.incidentDetails,
           pickup: data.pickup,
           city: data.city,
+          travelCents,
           preferredDate: data.preferredDate || '',
           preferredTime: data.preferredTime,
           source: data.source,

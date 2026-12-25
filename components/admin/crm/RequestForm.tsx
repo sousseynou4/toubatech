@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { TownField } from '@/components/diagnostic/TownField';
 import { BRAND_CATALOG, COLORS, DEVICE_OPTIONS, PICKUP_OPTIONS, PROBLEM_OPTIONS, type DeviceType } from '@/components/diagnostic/types';
+import type { TravelZone } from '@/lib/deplacement';
 import { eurosToCents } from '@/lib/invoice';
 import { MANUAL_ORIGINS } from '@/lib/origin';
 
@@ -12,7 +13,7 @@ const field = 'mt-1 block w-full rounded-lg border border-ink/20 bg-bone px-3 py
 const label = 'block text-xs text-ink-500';
 
 /** Client reçu par téléphone ou à l'atelier. */
-export function RequestForm() {
+export function RequestForm({ zones }: { zones: TravelZone[] }) {
   const router = useRouter();
   const [device, setDevice] = useState<DeviceType>('smartphone');
   const [pickup, setPickup] = useState('siege');
@@ -87,7 +88,7 @@ export function RequestForm() {
             {PICKUP_OPTIONS.map((p) => <option key={p.key} value={p.key}>{p.key === 'domicile' ? 'Chez le client' : p.label}</option>)}
           </select>
         </label>
-        {pickup === 'domicile' && <TownField inputClass={field} />}
+        {pickup === 'domicile' && <TownField zones={zones} inputClass={field} />}
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={label}>

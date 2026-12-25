@@ -35,6 +35,7 @@ interface TeamNotificationEmailProps {
   incidentDetails?: string;
   pickup: string;
   city?: string;
+  travelCents?: number | null;
   preferredDate?: string;
   preferredTime?: string;
   source?: string;
@@ -66,6 +67,7 @@ export default function TeamNotificationEmail({
   incidentDetails = '',
   pickup = 'siege',
   city = '',
+  travelCents = null,
   preferredDate = '',
   preferredTime = '',
   source = '',
@@ -161,7 +163,7 @@ export default function TeamNotificationEmail({
               <DataRow label="Email" value={email} mono />
               <DataRow label="Téléphone" value={phone} mono />
               {color && <DataRow label="Couleur" value={color} />}
-              <DataRow label="Prise en charge" value={[PICKUP_LABELS[pickup], city && travelLabel(city)].filter(Boolean).join(' · ')} />
+              <DataRow label="Prise en charge" value={[PICKUP_LABELS[pickup], city && travelLabel(city, travelCents)].filter(Boolean).join(' · ')} />
               {(preferredDate || preferredTime) && (
                 <DataRow
                   label="Créneau"

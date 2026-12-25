@@ -3,17 +3,24 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { DeleteEntryButton } from '@/components/admin/comptes/DeleteEntryButton';
 import { ModelPriceForm } from '@/components/admin/crm/ModelPriceForm';
 import { ReadError } from '@/components/admin/crm/ReadError';
+import { TravelForm } from '@/components/admin/crm/TravelForm';
 import { PRICED_REPAIRS, RANGES, sitePrice } from '@/app/(public)/reparation/data';
-import { readPriceRows, type PriceRow } from '@/lib/tarifs';
+import { travelCents, travelFacts, type TravelZone } from '@/lib/deplacement';
+import { readPriceRows, readZoneRow, type PriceRow } from '@/lib/tarifs';
 
 export const metadata = { title: 'Tarifs — Admin TOUBA TECH' };
 
-/** Prix dit dans la vidéo « Chez vous » (campagne de janvier 2027). À changer avec la vidéo. */
-const AD = { brand: 'Apple', model: 'iPhone 13', problem: 'ecran', price: 129 };
+/** Prix dits dans la publicité « Chez vous », vidéo et texte (campagne de janvier 2027). À changer avec elle. */
+const AD = { brand: 'Apple', model: 'iPhone 13', problem: 'ecran', price: 129, town: 'Lanester', travel: 10, range: '10\u00a0à\u00a040\u00a0€' };
 
 export default async function PricesPage() {
-  const rows = await readPriceRows().catch((error) => console.error('[admin/tarifs] read failed:', error));
+  const failed = (error: unknown) => console.error('[admin/tarifs] read failed:', error);
+  const [rows, zones] = await Promise.all([readPriceRows().catch(failed), readZoneRow().catch(failed)]);
   if (!rows) return <ReadError title="Vos tarifs" sql="migration-tarifs.sql" />;
+
+  const adIsRight =
+    sitePrice(rows, AD.brand, AD.model, AD.problem) === AD.price &&
+    (!zones || (travelCents(zones, AD.town) === AD.travel * 100 && travelFacts(zones).range === AD.range));
 
   return (
     <>
@@ -28,11 +35,14 @@ export default async function PricesPage() {
           </p>
         </div>
 
-        {sitePrice(rows, AD.brand, AD.model, AD.problem) !== AD.price && (
+        {!adIsRight && (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Votre vidéo de publicité annonce l&apos;écran d&apos;{AD.model} à {AD.price} €. Remettez ce prix, ou arrêtez cette publicité.
+            Votre publicité annonce l&apos;écran d&apos;{AD.model} à {AD.price}&nbsp;€, {AD.travel}&nbsp;€ de déplacement à {AD.town},
+            et de {AD.range} selon la commune. Remettez ces prix, ou arrêtez cette publicité.
           </p>
         )}
+
+        <TravelFees zones={zones} />
 
         <section aria-labelledby="add-title" className="rounded-2xl border border-ink/10 bg-bone p-5 md:p-6">
           <h2 id="add-title" className="mb-3 text-[15px] font-medium tracking-tight text-ink">Ajouter un modèle</h2>
@@ -60,6 +70,41 @@ export default async function PricesPage() {
         })}
       </div>
     </>
+  );
+}
+
+function TravelFees({ zones }: { zones: TravelZone[] | void }) {
+  return (
+    <section aria-labelledby="travel-title">
+      <h2 id="travel-title" className="text-[15px] font-medium tracking-tight text-ink">Frais de déplacement</h2>
+      <p className="mt-1 text-sm text-ink-500">Ils s&apos;ajoutent au prix de la réparation. Une commune absente de la liste est «&nbsp;sur devis&nbsp;».</p>
+      {zones ? (
+        <details className="group mt-2 rounded-2xl border border-ink/10 bg-bone">
+          <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 space-y-1 group-open:hidden">
+              {zones.map((zone) => (
+                <span key={zone.euros} className="block text-sm text-ink-500">
+                  <span className="font-medium text-ink">{zone.euros}&nbsp;€</span> {zone.towns.join(', ')}
+                </span>
+              ))}
+            </span>
+            <span className="ml-auto text-xs text-ink-500 underline underline-offset-4">
+              <span className="group-open:hidden">Modifier</span>
+              <span className="hidden group-open:inline">Fermer</span>
+            </span>
+          </summary>
+          <div className="border-t border-ink/8 px-4 py-4">
+            {/* key : après l'enregistrement, les cases reprennent la liste telle qu'elle est rangée en base. */}
+            <TravelForm key={JSON.stringify(zones)} zones={zones} />
+          </div>
+        </details>
+      ) : (
+        <p role="alert" className="mt-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Impossible de lire ces frais. Rechargez la page. Si le message reste, exécutez supabase/migration-deplacement.sql dans
+          Supabase › SQL Editor. En attendant, le site garde ses frais actuels.
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { getServerSupabase } from '@/lib/supabase';
+import { readZones } from '@/lib/tarifs';
 import { manualRequestSchema, requestRow } from '@/lib/validation';
 
 export const runtime = 'nodejs';
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Vérifiez ${names[String(field)] ?? 'les champs'}.` }, { status: 400 });
   }
 
-  const row = requestRow(parsed.data);
+  const row = requestRow(parsed.data, await readZones());
   const { error } = await getServerSupabase()
     .from('diagnostics')
     .insert({ ...row, status: parsed.data.status, price_cents: parsed.data.priceCents, consent_given: false });

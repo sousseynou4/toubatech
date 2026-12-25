@@ -17,11 +17,11 @@ import {
 } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
-import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM } from '@/lib/deplacement';
+import { HOME_DELAY, travelFacts } from '@/lib/deplacement';
 import { BUSINESS, SITE_URL } from '@/lib/site';
-import { readPrices } from '@/lib/tarifs';
+import { readPrices, readZones } from '@/lib/tarifs';
 import { FAQAccordion } from './FAQAccordion';
-import { SERVICES, OFFER, PROCESS_STEPS, FAQ, priceCatalogs, type PriceCatalog, type RepairService } from './data';
+import { SERVICES, OFFER, PROCESS_STEPS, faq, priceCatalogs, type PriceCatalog, type RepairService } from './data';
 
 export const metadata: Metadata = {
   title: 'Réparation smartphone, tablette & ordinateur à Lorient — Morbihan',
@@ -124,12 +124,13 @@ function Hero() {
   );
 }
 
-function HighlightCard() {
+async function HighlightCard() {
+  const { from } = travelFacts(await readZones());
   const facts = [
     { icon: Clock, label: 'Diagnostic sous 24h ouvrées' },
     { icon: ShieldCheck, label: 'Garantie 12 mois pièces & main-d\'œuvre' },
     { icon: MapPin, label: 'Atelier à Lorient · Morbihan' },
-    { icon: Truck, label: `Chez vous ${HOME_DELAY}, dès ${TRAVEL_FROM} €` },
+    { icon: Truck, label: `Chez vous ${HOME_DELAY}, dès ${from}` },
   ];
   return (
     <div className="relative overflow-hidden rounded-3xl border border-ink/10 bg-bone p-7 shadow-soft md:p-8">
@@ -394,12 +395,13 @@ function PriceCard({ catalog }: { catalog: PriceCatalog }) {
 }
 
 /* ─────────────────────────────────  COVERAGE  ───────────────────────────────── */
-function Coverage() {
+async function Coverage() {
+  const { from, where } = travelFacts(await readZones());
   const zones = [
     {
       title: 'Chez vous',
-      description: `Le technicien vient ${HOME_DELAY} pour l'écran, la batterie ou le connecteur de charge, à Lorient et dans ${OTHER_TOWNS} communes autour.`,
-      tag: `Dès ${TRAVEL_FROM} €`,
+      description: `Le technicien vient ${HOME_DELAY} pour l'écran, la batterie ou le connecteur de charge, ${where}.`,
+      tag: `Dès ${from}`,
       href: '/reparation-a-domicile',
     },
     {
@@ -484,7 +486,7 @@ function Coverage() {
 }
 
 /* ─────────────────────────────────  FAQ  ───────────────────────────────── */
-function FAQSection() {
+async function FAQSection() {
   return (
     <Section className="border-t border-ink/8 bg-mist/30">
       <div className="grid gap-12 lg:grid-cols-12">
@@ -506,7 +508,7 @@ function FAQSection() {
           </Link>
         </div>
         <div className="lg:col-span-8">
-          <FAQAccordion items={FAQ} />
+          <FAQAccordion items={faq(travelFacts(await readZones()))} />
         </div>
       </div>
     </Section>
@@ -550,7 +552,8 @@ function FinalCTA() {
 }
 
 /* ─────────────────────────────────  SCHEMA.ORG  ───────────────────────────────── */
-function SchemaMarkup() {
+async function SchemaMarkup() {
+  const questions = faq(travelFacts(await readZones()));
   return (
     <>
       <script
@@ -596,7 +599,7 @@ function SchemaMarkup() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: FAQ.map((item) => ({
+            mainEntity: questions.map((item) => ({
               '@type': 'Question',
               name: item.question,
               acceptedAnswer: {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { travelCents } from './deplacement';
+import { travelCents, type TravelZone } from './deplacement';
 
 /**
  * Server-side validation schema. Mirrors the client-side form types
@@ -48,7 +48,7 @@ export const manualRequestSchema = diagnosticSchema.omit({ consent: true, prefer
 });
 
 /** Colonnes communes à une demande du site et à une demande saisie dans l'admin. */
-export function requestRow(data: Omit<DiagnosticPayload, 'consent' | 'preferredDate' | 'preferredTime'>) {
+export function requestRow(data: Omit<DiagnosticPayload, 'consent' | 'preferredDate' | 'preferredTime'>, zones: TravelZone[]) {
   const city = data.pickup === 'domicile' ? data.city : '';
   return {
     reference: generateReference(),
@@ -65,7 +65,7 @@ export function requestRow(data: Omit<DiagnosticPayload, 'consent' | 'preferredD
     phone: data.phone,
     pickup: data.pickup,
     city: city || null,
-    travel_cents: travelCents(city), // figé à la demande : la grille pourra changer
+    travel_cents: travelCents(zones, city), // figé à la demande : la grille pourra changer
     source: data.source || 'web',
   };
 }

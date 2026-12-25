@@ -1,19 +1,36 @@
 /**
  * Réparation à domicile : communes, frais de déplacement et délai promis.
- * Source unique pour le site, le formulaire, les emails et l'admin.
- *
- * Grille fixée le 24/12/2026 d'après la distance par la route depuis le centre de Lorient (IGN) :
- * jusqu'à 4, 10, 18 puis 25 km. Au-delà, le déplacement est chiffré dans le devis.
+ * Les frais se règlent dans Admin › Tarifs ; côté serveur, readZones() (lib/tarifs.ts) les lit.
  */
-export const TRAVEL_ZONES = [
+
+/** Un prix et les communes qui le paient. Une grille va toujours du moins cher au plus cher. */
+export interface TravelZone {
+  euros: number;
+  towns: string[];
+}
+
+/**
+ * Grille de départ, gardée en secours. Fixée le 24/12/2026 d'après la distance par la route depuis le centre
+ * de Lorient (IGN) : jusqu'à 4, 10, 18 puis 25 km. Au-delà, le déplacement est chiffré dans le devis.
+ */
+export const DEFAULT_ZONES: TravelZone[] = [
   { euros: 10, towns: ['Lorient', 'Lanester'] },
   { euros: 20, towns: ['Ploemeur', 'Larmor-Plage', 'Caudan', 'Quéven'] },
   { euros: 30, towns: ['Pont-Scorff', 'Gestel', 'Cléguer', 'Guidel', 'Hennebont', 'Kervignac', 'Inzinzac-Lochrist'] },
   { euros: 40, towns: ['Plouay', 'Merlevenez', 'Locmiquélic', 'Quimperlé', 'Port-Louis', 'Languidic', 'Plouhinec', 'Riantec'] },
 ];
 
-export const TRAVEL_FROM = TRAVEL_ZONES[0].euros;
-export const OTHER_TOWNS = TRAVEL_ZONES.flatMap((z) => z.towns).length - 1; // toutes sauf Lorient
+/** Ce que les pages disent des frais : « 10 € », « 10 à 40 € », « à Lorient et dans 20 communes autour ». */
+export function travelFacts(zones: TravelZone[]) {
+  const low = zones[0].euros;
+  const high = zones[zones.length - 1].euros;
+  const towns = zones.flatMap((z) => z.towns);
+  return {
+    from: `${low}\u00a0€`,
+    range: `${low === high ? '' : `${low}\u00a0à\u00a0`}${high}\u00a0€`,
+    where: towns.length > 2 ? `à Lorient et dans ${towns.length - 1} communes autour` : towns.map((t) => `à ${t}`).join(' et '),
+  };
+}
 
 /** Pannes réparables chez le client, sur un téléphone. Le reste demande le matériel de l'atelier. */
 export const HOME_PROBLEMS = ['ecran', 'batterie', 'charge'];
@@ -45,13 +62,13 @@ export function nextVisit(now: Date): string {
 }
 
 /** Frais en centimes ; null hors grille : le montant est donné avec le devis. */
-export function travelCents(town: string): number | null {
-  const zone = TRAVEL_ZONES.find((z) => z.towns.includes(town));
+export function travelCents(zones: TravelZone[], town: string): number | null {
+  const zone = zones.find((z) => z.towns.includes(town));
   return zone ? zone.euros * 100 : null;
 }
 
 /** « Ploemeur · déplacement 20 € » */
-export function travelLabel(town: string, cents = travelCents(town)): string {
+export function travelLabel(town: string, cents: number | null): string {
   return `${town} · déplacement ${cents === null ? 'sur devis' : `${cents / 100} €`}`;
 }
 

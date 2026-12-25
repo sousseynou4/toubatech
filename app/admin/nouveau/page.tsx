@@ -1,9 +1,10 @@
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { RequestForm } from '@/components/admin/crm/RequestForm';
+import { readZones } from '@/lib/tarifs';
 
 export const metadata = { title: 'Ajouter un client — Admin TOUBA TECH' };
 
-export default function NewRequestPage() {
+export default async function NewRequestPage() {
   return (
     <>
       <AdminHeader />
@@ -13,7 +14,7 @@ export default function NewRequestPage() {
           Pour les appels et les passages à l&apos;atelier. Aucun email n&apos;est envoyé.
         </p>
         <div className="mt-6">
-          <RequestForm />
+          <RequestForm zones={await readZones()} />
         </div>
       </div>
     </>

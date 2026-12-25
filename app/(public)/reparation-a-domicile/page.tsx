@@ -4,23 +4,25 @@ import { Check, Phone } from 'lucide-react';
 import { HomeBooking } from '@/components/diagnostic/HomeBooking';
 import { TravelGrid } from '@/components/home/TravelGrid';
 import { Section } from '@/components/ui/Section';
-import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
+import { HOME_DELAY, travelFacts } from '@/lib/deplacement';
 import { BUSINESS, SITE_URL } from '@/lib/site';
-import { readPrices } from '@/lib/tarifs';
+import { readPrices, readZones } from '@/lib/tarifs';
 import { OFFER, type FAQItem } from '../reparation/data';
 import { FAQAccordion } from '../reparation/FAQAccordion';
 
 const TITLE = 'Réparation de téléphone à domicile à Lorient';
-const DESCRIPTION = `Écran, batterie ou charge : le technicien vient chez vous ${HOME_DELAY}, à Lorient et dans ${OTHER_TOWNS} communes autour. Prix total en ligne, déplacement dès ${TRAVEL_FROM} €, garantie 12 mois.`;
-const TOWNS = TRAVEL_ZONES.flatMap((zone) => zone.towns);
-const TRAVEL_MAX = TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros;
+const describe = ({ from, where }: ReturnType<typeof travelFacts>) =>
+  `Écran, batterie ou charge : le technicien vient chez vous ${HOME_DELAY}, ${where}. Prix total en ligne, déplacement dès ${from}, garantie 12 mois.`;
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: '/reparation-a-domicile' },
-  openGraph: { title: `Votre téléphone réparé chez vous, ${HOME_DELAY}`, description: DESCRIPTION, url: '/reparation-a-domicile' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const description = describe(travelFacts(await readZones()));
+  return {
+    title: TITLE,
+    description,
+    alternates: { canonical: '/reparation-a-domicile' },
+    openGraph: { title: `Votre téléphone réparé chez vous, ${HOME_DELAY}`, description, url: '/reparation-a-domicile' },
+  };
+}
 
 const STEPS = [
   { title: 'Vous voyez le prix', text: "Modèle, panne, commune : le prix total s'affiche, déplacement compris. S'il manque pour votre modèle, vous le recevez avant la visite." },
@@ -37,10 +39,6 @@ const PLACES = [
 ];
 
 const FAQ: FAQItem[] = [
-  {
-    question: 'Dans quelles communes venez-vous ?',
-    answer: `À ${TOWNS.join(', ')}. Plus loin, demandez-nous : le déplacement est chiffré dans le devis.`,
-  },
   {
     question: `Venez-vous vraiment ${HOME_DELAY} ?`,
     answer:
@@ -66,30 +64,39 @@ const FAQ: FAQItem[] = [
   },
 ];
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Service',
-      name: TITLE,
-      serviceType: 'Réparation de téléphone à domicile',
-      description: DESCRIPTION,
-      url: `${SITE_URL}/reparation-a-domicile`,
-      provider: { '@id': `${SITE_URL}/#business` },
-      areaServed: TOWNS.map((name) => ({ '@type': 'City', name })),
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: FAQ.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: { '@type': 'Answer', text: item.answer },
-      })),
-    },
-  ],
-};
-
 export default async function HomeRepairPage() {
+  const zones = await readZones();
+  const travel = travelFacts(zones);
+  const towns = zones.flatMap((zone) => zone.towns);
+  const faq = [
+    {
+      question: 'Dans quelles communes venez-vous ?',
+      answer: `À ${towns.join(', ')}. Plus loin, demandez-nous : le déplacement est chiffré dans le devis.`,
+    },
+    ...FAQ,
+  ];
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: TITLE,
+        serviceType: 'Réparation de téléphone à domicile',
+        description: describe(travel),
+        url: `${SITE_URL}/reparation-a-domicile`,
+        provider: { '@id': `${SITE_URL}/#business` },
+        areaServed: towns.map((name) => ({ '@type': 'City', name })),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
+  };
   const facts = ["Garantie 12 mois, pièce et main-d'œuvre", 'Vous payez une fois le téléphone réparé', `${OFFER.label}, demandée avant la visite`];
 
   return (
@@ -110,7 +117,7 @@ export default async function HomeRepairPage() {
             </p>
           </div>
           <div className="lg:row-span-2">
-            <HomeBooking prices={await readPrices()} />
+            <HomeBooking prices={await readPrices()} zones={zones} />
           </div>
           <div>
             <a href={`tel:${BUSINESS.telephone}`} className="inline-flex min-h-11 items-center gap-2.5 text-[17px] font-medium text-ink underline underline-offset-4">
@@ -143,9 +150,7 @@ export default async function HomeRepairPage() {
       </Section>
 
       <Section id="deplacement" className="border-t border-ink/8 bg-mist/30">
-        <h2 className="text-hero text-ink">
-          Déplacement&nbsp;: {TRAVEL_FROM}&nbsp;à&nbsp;{TRAVEL_MAX}&nbsp;€
-        </h2>
+        <h2 className="text-hero text-ink">Déplacement&nbsp;: {travel.range}</h2>
         <p className="mt-4 text-[16px] leading-relaxed text-ink-500">Le prix dépend de votre commune.</p>
         <div className="mt-10 md:mt-14">
           <TravelGrid />
@@ -180,7 +185,7 @@ export default async function HomeRepairPage() {
       <Section className="border-t border-ink/8 bg-mist/30">
         <h2 className="text-hero text-ink">Vos questions</h2>
         <div className="mt-10 md:mt-14">
-          <FAQAccordion items={FAQ} />
+          <FAQAccordion items={faq} />
         </div>
       </Section>
 

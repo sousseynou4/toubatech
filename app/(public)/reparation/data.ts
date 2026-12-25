@@ -7,7 +7,7 @@
  * issues with the "prix barré" article L.121-2 of the Consumer Code.
  */
 
-import { HOME_DELAY, OTHER_TOWNS, TRAVEL_FROM, TRAVEL_ZONES } from '@/lib/deplacement';
+import { HOME_DELAY, type travelFacts } from '@/lib/deplacement';
 
 export interface RepairService {
   slug: string;
@@ -214,7 +214,7 @@ export interface FAQItem {
   answer: string;
 }
 
-export const FAQ: FAQItem[] = [
+export const faq = ({ range, where }: ReturnType<typeof travelFacts>): FAQItem[] => [
   {
     question: 'Combien de temps pour réparer mon smartphone ?',
     answer:
@@ -223,7 +223,7 @@ export const FAQ: FAQItem[] = [
   {
     question: 'Pouvez-vous réparer mon téléphone chez moi ?',
     answer:
-      `Oui, pour l'écran, la batterie et le connecteur de charge. Dès que vous acceptez le prix, le technicien vient ${HOME_DELAY}, du lundi au samedi sauf jours fériés. Le déplacement coûte de ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € selon la commune, à Lorient et dans ${OTHER_TOWNS} communes autour ; plus loin, sur devis. Les autres pannes se réparent à l'atelier.`,
+      `Oui, pour l'écran, la batterie et le connecteur de charge. Dès que vous acceptez le prix, le technicien vient ${HOME_DELAY}, du lundi au samedi sauf jours fériés. Le déplacement coûte ${range} ${where} ; plus loin, sur devis. Les autres pannes se réparent à l'atelier.`,
   },
   {
     question: 'Quelle est la différence entre une pièce OEM et compatible ?',

@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { diagnosticSchema, requestRow } from '@/lib/validation';
 import { getServerSupabase } from '@/lib/supabase';
 import { sendDiagnosticEmails } from '@/lib/email';
+import { readZones } from '@/lib/tarifs';
 
 // Force the Node.js runtime — Edge runtime doesn't support some deps yet
 export const runtime = 'nodejs';
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Persist to Supabase ──────────────────────────────────────
-  const row = requestRow(data);
+  const row = requestRow(data, await readZones());
   const { reference } = row;
   const supabase = getServerSupabase();
 
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Send emails (non-blocking errors, demand already saved) ──
-  const emailResult = await sendDiagnosticEmails({ reference, data: { ...data, city: row.city ?? '' } });
+  const emailResult = await sendDiagnosticEmails({ reference, data: { ...data, city: row.city ?? '' }, travelCents: row.travel_cents });
 
   if (emailResult.errors.length > 0) {
     // Don't fail the request — the diagnostic IS saved.

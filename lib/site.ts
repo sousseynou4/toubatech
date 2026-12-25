@@ -1,4 +1,4 @@
-import { TRAVEL_ZONES } from './deplacement';
+import { DEFAULT_ZONES } from './deplacement';
 
 /**
  * Identité du site et de l'entreprise : source unique pour les URL canoniques,
@@ -25,7 +25,8 @@ export const BUSINESS = {
     addressRegion: 'Bretagne',
     addressCountry: 'FR',
   },
-  areaServed: [...TRAVEL_ZONES.flatMap((zone) => zone.towns), 'Morbihan'],
+  // shortcut: communes de départ, pour Google ; la liste à jour est dans les données de /reparation-a-domicile.
+  areaServed: [...DEFAULT_ZONES.flatMap((zone) => zone.towns), 'Morbihan'],
   // Fiche Google Business Profile
   sameAs: ['https://g.page/r/CdNcgAeW1Rn7EBM'],
 } as const;

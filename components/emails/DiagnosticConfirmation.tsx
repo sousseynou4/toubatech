@@ -37,6 +37,7 @@ interface DiagnosticConfirmationEmailProps {
   incidentDetails?: string;
   pickup: string;
   city?: string;
+  travelCents?: number | null;
   preferredDate?: string;
   preferredTime?: string;
 }
@@ -67,6 +68,7 @@ export default function DiagnosticConfirmationEmail({
   incidentDetails = '',
   pickup = 'siege',
   city = '',
+  travelCents = null,
   preferredDate = '',
   preferredTime = '',
 }: DiagnosticConfirmationEmailProps) {
@@ -340,7 +342,7 @@ export default function DiagnosticConfirmationEmail({
               )}
               <RecapRow
                 label="Prise en charge"
-                value={[PICKUP_LABELS[pickup] ?? pickup, city && travelLabel(city)].filter(Boolean).join(' · ')}
+                value={[PICKUP_LABELS[pickup] ?? pickup, city && travelLabel(city, travelCents)].filter(Boolean).join(' · ')}
                 description={PICKUP_DESCRIPTIONS[pickup]}
               />
               {(preferredDate || preferredTime) && (

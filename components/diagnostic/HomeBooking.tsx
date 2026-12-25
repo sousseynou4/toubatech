@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { sitePrice, type ModelPrices } from '@/app/(public)/reparation/data';
 import { buttonClass } from '@/components/ui/Button';
-import { HOME_DELAY, HOME_PROBLEMS, nextVisit, TRAVEL_FROM, travelCents } from '@/lib/deplacement';
+import { HOME_DELAY, HOME_PROBLEMS, nextVisit, travelCents, type TravelZone } from '@/lib/deplacement';
 import { DiagnosticForm, type HomeChoice } from './DiagnosticForm';
 import { TownOptions } from './TownField';
 import { COLORS, PROBLEM_OPTIONS } from './types';
@@ -15,7 +15,7 @@ const field =
 const label = 'block min-w-0 text-sm font-medium text-ink';
 
 /** Prix total à domicile, déplacement compris, avant de donner ses coordonnées. Le formulaire prend ensuite sa place. */
-export function HomeBooking({ prices }: { prices: ModelPrices[] }) {
+export function HomeBooking({ prices, zones }: { prices: ModelPrices[]; zones: TravelZone[] }) {
   const [model, setModel] = useState('');
   const [problem, setProblem] = useState('');
   const [town, setTown] = useState('');
@@ -25,7 +25,7 @@ export function HomeBooking({ prices }: { prices: ModelPrices[] }) {
   // Après l'affichage : la page est construite à l'avance, l'heure de la visite n'est connue qu'ici.
   useEffect(() => setWhen(nextVisit(new Date())), []);
 
-  if (choice) return <DiagnosticForm home={choice} />;
+  if (choice) return <DiagnosticForm home={choice} zones={zones} />;
 
   const models = prices.filter((m) => m.model);
   const known = models.find((m) => m.model === model);
@@ -33,7 +33,7 @@ export function HomeBooking({ prices }: { prices: ModelPrices[] }) {
   const amounts = pool.flatMap((m) => (problem ? [problem] : HOME_PROBLEMS).map((p) => sitePrice(prices, m.brand, m.model, p) ?? Infinity));
   const repair = Math.min(...amounts); // Infinity : prix pas affiché pour ce choix
   const exactRepair = Boolean(known?.prices[problem]);
-  const travel = town ? travelCents(town) : TRAVEL_FROM * 100;
+  const travel = town ? travelCents(zones, town) : zones[0].euros * 100;
   const total = travel === null ? Infinity : repair + travel / 100;
   const euros = (amount: number, exact: boolean) => (amount === Infinity ? 'avant la visite' : `${exact ? '' : 'dès '}${amount} €`);
 
@@ -87,7 +87,7 @@ export function HomeBooking({ prices }: { prices: ModelPrices[] }) {
         <label className={label}>
           Votre commune
           <select required value={town} onChange={(e) => setTown(e.target.value)} className={field}>
-            <TownOptions />
+            <TownOptions zones={zones} />
           </select>
         </label>
       </div>
