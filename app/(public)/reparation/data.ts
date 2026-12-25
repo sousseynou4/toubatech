@@ -180,7 +180,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     number: '01',
     title: 'Diagnostic en ligne',
     description:
-      "Remplissez notre formulaire en 2 minutes. Décrivez la panne et choisissez où faire la réparation : chez vous, à l'atelier de Lorient ou en point relais.",
+      "Remplissez notre formulaire en 2 minutes. Décrivez la panne et choisissez où faire la réparation : chez vous, à l'atelier de Lorient ou à distance, par colis.",
   },
   {
     number: '02',

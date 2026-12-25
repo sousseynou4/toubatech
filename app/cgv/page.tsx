@@ -322,6 +322,24 @@ export default function CGVPage() {
         Si la réparation se révèle impossible sur place, seuls les frais de déplacement sont dus.
         L'appareil n'est emporté à l'atelier qu'avec l'accord du Client et sur un nouveau devis.
       </p>
+
+      <h2>Article 13 — Réparation par colis</h2>
+      <p>
+        Le Client peut envoyer son appareil à TOUBA TECH par Mondial Relay. Avant tout envoi, il
+        accepte par écrit (e-mail ou SMS) le prix de la réparation et les frais de retour ; il paie
+        lui-même son envoi. Cette acceptation vaut commande avec obligation de paiement ; le contrat
+        est conclu à distance. Si l'examen de l'appareil change le prix, un nouvel accord est demandé
+        au Client avant la réparation. Le prix est payé une fois l'appareil réparé et testé, avant son
+        retour.
+      </p>
+      <p>
+        En envoyant son appareil avant la fin du délai de rétractation de 14 jours, le Client demande
+        expressément l'exécution immédiate de la réparation, avec les effets prévus à l'article 12.
+      </p>
+      <p>
+        Un appareil dont la batterie est gonflée ou abîmée ne doit pas être envoyé. Si la réparation
+        se révèle impossible, seuls les frais de retour sont dus.
+      </p>
     </LegalLayout>
   );
 }

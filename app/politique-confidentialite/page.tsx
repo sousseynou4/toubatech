@@ -72,7 +72,8 @@ export default function PolitiqueConfidentialitePage() {
         <li><strong>Vercel</strong> — hébergement du site ;</li>
         <li><strong>Supabase</strong> — hébergement de la base de données (demandes et commandes) ;</li>
         <li><strong>Resend</strong> — envoi des e-mails de confirmation et de suivi ;</li>
-        <li><strong>Stripe</strong> — paiement en ligne.</li>
+        <li><strong>Stripe</strong> — paiement en ligne ;</li>
+        <li><strong>Mondial Relay</strong> — retour des appareils envoyés par colis (nom, e-mail, téléphone).</li>
       </ul>
       <p>
         Certains de ces prestataires sont établis aux États-Unis ou peuvent y traiter des données.

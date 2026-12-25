@@ -42,5 +42,5 @@ export const INCIDENT_OPTIONS = [
 export const PICKUP_OPTIONS = [
   { key: 'domicile', label: 'Chez moi' },
   { key: 'siege', label: "À l'atelier de Lorient" },
-  { key: 'point-relais', label: 'En point relais' },
+  { key: 'point-relais', label: 'À distance, par colis' },
 ];

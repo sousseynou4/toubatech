@@ -410,10 +410,10 @@ function Coverage() {
       tag: 'Sans frais',
     },
     {
-      title: 'Points relais Morbihan',
+      title: 'À distance, par colis',
       description:
-        'Réseau de points de dépôt partenaires à Vannes, Quimperlé, Pontivy, Auray, Hennebont et plus. Idéal si Lorient est loin de chez vous.',
-      tag: 'Pratique',
+        'Trop loin de Lorient ? Une fois le devis accepté, vous déposez votre appareil dans un locker ou un point relais Mondial Relay, et nous vous le renvoyons réparé. Vous payez l\'envoi ; les frais de retour sont dans le devis.',
+      tag: 'Sur devis',
     },
   ];
   return (

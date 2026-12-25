@@ -33,7 +33,8 @@ export const INCIDENT_LABELS: Record<string, string> = {
 
 export const PICKUP_LABELS: Record<string, string> = {
   siege: 'Au siège à Lorient',
-  'point-relais': 'Point relais Morbihan',
+  // Clé gardée pour les anciennes demandes en base.
+  'point-relais': 'Par colis (Mondial Relay)',
   domicile: 'À domicile',
 };
 
@@ -41,7 +42,7 @@ export const PICKUP_DESCRIPTIONS: Record<string, string> = {
   siege:
     "Vous pourrez déposer votre appareil directement à notre siège à Lorient, sans rendez-vous nécessaire.",
   'point-relais':
-    'Notre réseau de points relais partenaires couvre tout le Morbihan. Nous vous communiquerons l\'adresse la plus proche.',
+    "N'envoyez rien tout de suite : nous vous donnons d'abord le prix, les frais de retour et l'adresse du locker Mondial Relay. L'envoi est à votre charge. Batterie gonflée ou abîmée : ne l'envoyez pas, appelez-nous.",
   domicile: `Dès que vous acceptez le prix, le technicien vient chez vous ${HOME_DELAY}, du lundi au samedi sauf jours fériés.`,
 };
 

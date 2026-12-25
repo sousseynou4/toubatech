@@ -56,7 +56,7 @@ lib/utils.ts              # cn() utility
 2. **Marque & modèle** — catalogue dynamique selon le type
 3. **Problème** — multi-sélection (écran, batterie, charge, oxydation, micro-soudure, logiciel, autre)
 4. **Historique** — événement déclencheur (chute, eau, réparation antérieure, aucun)
-5. **Coordonnées** — contact + mode de prise en charge (siège / point relais / domicile)
+5. **Coordonnées** — contact + mode de prise en charge (siège / colis / domicile)
 6. **Récapitulatif** — relecture avant envoi
 
 Validation à chaque étape, navigation arrière permise, animations entrée/sortie via Framer Motion, écran de succès avec numéro de référence.

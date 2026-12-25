@@ -257,6 +257,7 @@ export default async function DiagnosticDetailPage({
                   price={diagnostic.price_cents ?? null}
                   travel={diagnostic.travel_cents ?? null}
                   town={diagnostic.pickup === 'domicile' ? diagnostic.city ?? '' : null}
+                  parcel={diagnostic.pickup === 'point-relais'}
                   askColor={hasColor && !diagnostic.color}
                 />
                 <div className="mt-8 border-t border-ink/8 pt-6">

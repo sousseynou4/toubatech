@@ -6,6 +6,7 @@ import { Send, Loader2, AlertCircle, Check } from 'lucide-react';
 import { HOME_DELAY } from '@/lib/deplacement';
 import { formatEuros } from '@/lib/invoice';
 import { STATUS_LABELS, STATUS_ORDER, type DiagnosticStatus } from '@/lib/labels';
+import { BUSINESS } from '@/lib/site';
 
 interface Template {
   label: string;
@@ -21,10 +22,15 @@ interface TemplateData {
   price: number | null;
   travel: number | null;
   town: string | null; // null : la réparation ne se fait pas chez le client
+  parcel: boolean;
   askColor: boolean;
 }
 
 const euros = (cents: number | null) => (cents === null ? '… €' : formatEuros(cents));
+
+// Contrat conclu à distance : sans cette demande expresse, le client garde 14 jours pour se rétracter après la réparation.
+const ORDER_TERMS =
+  "Votre réponse « J'accepte » vaut commande avec obligation de paiement, aux conditions de toubatech.eu/cgv. Vous demandez la réparation sans attendre la fin du délai de rétractation de 14 jours, et vous reconnaissez perdre ce droit une fois la réparation terminée.";
 
 /**
  * Devis à domicile : l'accord écrit AVANT la visite permet d'être payé sur place. Signé chez le client,
@@ -32,11 +38,16 @@ const euros = (cents: number | null) => (cents === null ? '… €' : formatEuro
  */
 function homeQuote({ device, price, travel, town }: TemplateData): string {
   const total = price === null || travel === null ? null : price + travel;
-  return `Votre ${device} peut être réparé chez vous.\n\nRéparation : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois\nDéplacement${town ? ` (${town})` : ''} : ${euros(travel)}\nTotal : ${euros(total)}, à payer une fois l'appareil réparé\n\nPour accepter, répondez « J'accepte » à ce message, avec votre adresse et un moment où vous êtes chez vous. Le technicien vient ${HOME_DELAY}, du lundi au samedi sauf jours fériés. Si la pièce doit être commandée, nous vous donnons la date avant de venir.\n\nVotre réponse « J'accepte » vaut commande avec obligation de paiement, aux conditions de toubatech.eu/cgv. Vous demandez la réparation sans attendre la fin du délai de rétractation de 14 jours, et vous reconnaissez perdre ce droit une fois la réparation terminée.\n\nÀ bientôt,\nL'équipe TOUBA TECH`;
+  return `Votre ${device} peut être réparé chez vous.\n\nRéparation : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois\nDéplacement${town ? ` (${town})` : ''} : ${euros(travel)}\nTotal : ${euros(total)}, à payer une fois l'appareil réparé\n\nPour accepter, répondez « J'accepte » à ce message, avec votre adresse et un moment où vous êtes chez vous. Le technicien vient ${HOME_DELAY}, du lundi au samedi sauf jours fériés. Si la pièce doit être commandée, nous vous donnons la date avant de venir.\n\n${ORDER_TERMS}\n\nÀ bientôt,\nL'équipe TOUBA TECH`;
+}
+
+/** Devis par colis : le client accepte, puis envoie. Mondial Relay rembourse 25 € sans option, 500 € au plus (lu le 25/12/2026). */
+function parcelQuote({ reference, device, price }: TemplateData): string {
+  return `Votre ${device} peut être réparé à distance, par colis.\n\nRéparation : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois\nRetour par colis, assurance comprise : … €\nTotal : … €, à payer une fois l'appareil réparé, avant son retour\n\n1. Répondez « J'accepte » à ce message.\n2. Sauvegardez vos données, éteignez l'appareil et calez-le dans un carton solide, avec votre référence ${reference}.\n3. Envoyez-le depuis mondialrelay.fr, à votre charge. Destinataire : ${BUSINESS.name}, ${BUSINESS.telephoneDisplay}, ${BUSINESS.email}. Locker : …\n4. En payant l'envoi, prenez l'assurance qui couvre la valeur de l'appareil (500 € au plus) : sans elle, Mondial Relay ne rembourse que 25 €.\n\nBatterie gonflée ou abîmée : n'envoyez rien, appelez-nous au ${BUSINESS.telephoneDisplay}. Si l'examen de l'appareil change le prix, nous vous demandons votre accord avant de réparer.\n\n${ORDER_TERMS}\n\nÀ bientôt,\nL'équipe TOUBA TECH`;
 }
 
 function templates(data: TemplateData): Template[] {
-  const { reference, device, aiDraft, price, town, askColor } = data;
+  const { reference, device, aiDraft, price, town, parcel, askColor } = data;
   const list: Template[] = [
     {
       label: 'Devis',
@@ -45,6 +56,8 @@ function templates(data: TemplateData): Template[] {
       body:
         town !== null
           ? homeQuote(data)
+          : parcel
+          ? parcelQuote(data)
           : `Nous avons étudié votre demande concernant votre ${device}.\n\nPré-diagnostic : …\nTarif proposé : ${euros(price)}, pièce et main-d'œuvre, garantie 12 mois.\n\nLe prix définitif vous est confirmé après examen de l'appareil, et nous n'intervenons jamais sans votre accord. Répondez simplement à ce message pour valider : nous conviendrons ensemble du rendez-vous.\n\nÀ bientôt,\nL'équipe TOUBA TECH`,
     },
     {
@@ -62,7 +75,7 @@ function templates(data: TemplateData): Template[] {
       label: 'Appareil prêt',
       status: 'ready',
       subject: `Votre ${device} est prêt · ${reference}`,
-      body: `Votre ${device} est réparé et a passé nos tests de fonctionnement. Vous pouvez venir le récupérer à l'atelier ; pensez à votre référence ${reference}.\n\nÀ très vite,\nL'équipe TOUBA TECH`,
+      body: `Votre ${device} est réparé et a passé nos tests de fonctionnement. ${parcel ? 'Dès votre paiement reçu, nous vous le renvoyons par Mondial Relay, avec le numéro de suivi.' : `Vous pouvez venir le récupérer à l'atelier ; pensez à votre référence ${reference}.`}\n\nÀ très vite,\nL'équipe TOUBA TECH`,
     },
   ];
   if (aiDraft) list.unshift({ label: '✦ Proposition IA', status: 'quoted', subject: `Votre devis · ${reference}`, body: aiDraft });

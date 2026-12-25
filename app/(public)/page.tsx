@@ -206,7 +206,7 @@ function ValueProps() {
       number: '02',
       eyebrow: 'Service local',
       title: 'À Lorient, et chez vous',
-      description: `Le technicien vient dans ${OTHER_TOWNS} communes autour de Lorient, pour ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € de déplacement. Vous pouvez aussi passer à l'atelier ou en point relais.`,
+      description: `Le technicien vient dans ${OTHER_TOWNS} communes autour de Lorient, pour ${TRAVEL_FROM} à ${TRAVEL_ZONES[TRAVEL_ZONES.length - 1].euros} € de déplacement. Vous pouvez aussi passer à l'atelier ou envoyer votre appareil par colis.`,
     },
     {
       number: '03',

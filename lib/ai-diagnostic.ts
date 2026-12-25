@@ -111,6 +111,8 @@ Prix :
 
 À domicile : seules ces réparations se font chez le client : ${HOME_PROBLEMS.map((p) => PROBLEM_LABELS[p]).join(', ')}. Le reste se fait à l'atelier, dis-le. Ajoute le déplacement sur sa propre ligne. Délai annoncé au client : ${HOME_DELAY}, du lundi au samedi sauf jours fériés, dès qu'il a accepté le prix ; si la pièce doit être commandée, la date est donnée avant de venir.
 
+Par colis : le client envoie son appareil par Mondial Relay et paie cet envoi. Ajoute la ligne « Retour par colis, assurance comprise : … € », que le gérant complétera, et demande au client de ne rien envoyer avant d'avoir accepté le prix et reçu l'adresse du locker. Batterie gonflée ou abîmée : aucun envoi, propose l'atelier.
+
 Si la couleur manque et que la pièce en dépend (vitre arrière, connecteur de charge d'un iPhone, écran Samsung avec châssis), mets-la dans les questions.
 
 Marche à suivre : des étapes concrètes et ordonnées (contrôles avant ouverture, sauvegarde des données si besoin, démontage, remplacement ou réparation, tests après remontage), adaptées au modèle quand tu le connais, avec les pièges propres à ce modèle.

@@ -80,7 +80,9 @@ export default function DiagnosticConfirmationEmail({
     : [
         ['Analyse technique', 'Notre équipe étudie votre demande et identifie les pièces et opérations probables.'],
         ['Pré-diagnostic & estimation', 'Vous recevez un email avec le pré-diagnostic et une estimation tarifaire sous 24h ouvrées.'],
-        ['Rendez-vous', "À l'atelier ou en point relais, selon votre choix."],
+        pickup === 'point-relais'
+          ? ['Envoi du colis', 'Une fois le prix accepté, vous nous envoyez votre appareil et nous vous le renvoyons réparé.']
+          : ['Rendez-vous', "À notre atelier de Lorient."],
       ];
 
   const formatDate = (iso: string) => {
