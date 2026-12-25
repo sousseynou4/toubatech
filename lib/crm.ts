@@ -61,10 +61,10 @@ export function partsFor(parts: PartPrice[], brand: string, model: string, probl
     .sort((a, b) => a.price_cents - b.price_cents);
 }
 
-/** Achat à prévoir, au prix le plus bas relevé ; null si une pièce nécessaire n'a pas encore de prix. */
+/** Achat à prévoir, au prix le plus bas relevé ; null si une pièce nécessaire n'a pas encore de prix, ou si « autre » ne dit pas laquelle. */
 export function partCostCents(parts: PartPrice[], brand: string, model: string, problems: string[]): number | null {
   const found = partsFor(parts, brand, model, problems);
-  const costs = problems.filter((p) => p in PART_LABELS).map((p) => found.find((f) => f.problem === p)?.price_cents ?? NaN);
+  const costs = problems.filter((p) => p in PART_LABELS || p === 'autre').map((p) => found.find((f) => f.problem === p)?.price_cents ?? NaN);
   const sum = costs.reduce((a, b) => a + b, 0);
   return Number.isNaN(sum) ? null : sum;
 }
@@ -164,6 +164,8 @@ export function monthForecast({ requests, invoices, movements, parts, prices }: 
   const accepted = { count: 0, income: 0, left: 0 };
   const waiting = { count: 0, income: 0, left: 0 };
   let unpriced = 0;
+  /** Pièce à acheter au coût inconnu : comptée 0 €, donc à signaler. */
+  const uncosted: CrmRequest[] = [];
   for (const r of requests) {
     if (invoiced.has(r.reference) || r.status === 'completed' || r.status === 'cancelled' || isStale(r, now)) continue;
     const price = r.price_cents ?? siteTotalCents(prices, r.brand, r.model, r.problems);
@@ -172,11 +174,12 @@ export function monthForecast({ requests, invoices, movements, parts, prices }: 
       continue;
     }
     const income = price + (r.travel_cents ?? 0);
-    const part = PART_BOUGHT.includes(r.status) ? 0 : r.part_cost_cents ?? partCostCents(parts, r.brand, r.model, r.problems) ?? 0;
+    const part = PART_BOUGHT.includes(r.status) ? 0 : r.part_cost_cents ?? partCostCents(parts, r.brand, r.model, r.problems);
+    if (part === null) uncosted.push(r);
     const [group, weight] = WAITING.includes(r.status) ? [waiting, rate] : [accepted, 1];
     group.count++;
     group.income += Math.round(income * weight);
-    group.left += Math.round(leftCents(income, part) * weight);
+    group.left += Math.round(leftCents(income, part ?? 0) * weight);
   }
 
   const left = leftCents(collected) - spent;
@@ -189,6 +192,7 @@ export function monthForecast({ requests, invoices, movements, parts, prices }: 
     accepted,
     waiting,
     unpriced,
+    uncosted,
     rate,
     measured,
     income: collected + owed + accepted.income + waiting.income,

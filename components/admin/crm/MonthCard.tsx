@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { formatEuros } from '@/lib/invoice';
 import { SMIC_CENTS, type monthForecast } from '@/lib/crm';
@@ -58,6 +59,19 @@ export function MonthCard({ forecast: f, margin, month }: { forecast: ReturnType
           </li>
         ))}
       </ul>
+      {f.uncosted.length > 0 && (
+        <p className="border-t border-ink/8 px-5 py-3 text-sm text-red-700 md:px-7">
+          {f.uncosted.length} demande{f.uncosted.length > 1 ? 's' : ''} sans coût de pièce, la prévision peut être trop haute. Notez-le
+          dans la fiche (0 s&apos;il n&apos;y a pas de pièce) :{' '}
+          {f.uncosted.map((r, i) => (
+            <Fragment key={r.reference}>
+              {i > 0 && ', '}
+              <Link href={`/admin/${r.reference}#prix`} className="underline underline-offset-4">{r.full_name}</Link>
+            </Fragment>
+          ))}
+          .
+        </p>
+      )}
       {f.unpriced > 0 && (
         <p className="border-t border-ink/8 px-5 py-3 text-xs text-ink-500 md:px-7">
           {f.unpriced} demande{f.unpriced > 1 ? 's' : ''} sans prix : notez-le dans la fiche pour la compter dans la prévision.
