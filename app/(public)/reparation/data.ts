@@ -104,22 +104,21 @@ export interface ModelPrices {
 
 /**
  * Grille de secours : les vrais prix se règlent dans Admin › Tarifs (lib/tarifs.ts).
- * Alignée sur le marché relevé le 24/12/2026 (SLM Mobiles à Vannes, WeFix, Samsung ; prix TTC avant bonus réparation).
+ * Alignée sur le marché relevé le 25/12/2026 (SLM Mobiles à Vannes, WeFix, Samsung ; prix TTC avant bonus réparation).
  */
 export const DEFAULT_PRICES: ModelPrices[] = [
   { brand: 'Apple', model: 'iPhone 11', prices: { ecran: 79, batterie: 69, charge: 69 } },
-  { brand: 'Apple', model: 'iPhone 12', prices: { ecran: 119, batterie: 79, charge: 99 } },
-  { brand: 'Apple', model: 'iPhone 13', prices: { ecran: 129, batterie: 79, charge: 99 } },
-  { brand: 'Apple', model: 'iPhone 14', prices: { ecran: 139, batterie: 89, charge: 99 } },
+  { brand: 'Apple', model: 'iPhone 12', prices: { ecran: 119, batterie: 79, charge: 89 } },
+  { brand: 'Apple', model: 'iPhone 13', prices: { ecran: 129, batterie: 79, charge: 89 } },
+  { brand: 'Apple', model: 'iPhone 14', prices: { ecran: 129, batterie: 89, charge: 89 } },
   { brand: 'Apple', model: 'iPhone 15', prices: { batterie: 89 } },
   { brand: 'Apple', model: 'iPhone XR', prices: { ecran: 79, batterie: 69, charge: 69 } },
   { brand: 'Apple', model: '', prices: { oxydation: 89, 'micro-soudure': 120 } },
-  { brand: 'Samsung', model: 'Galaxy A14', prices: { ecran: 124 } },
-  { brand: 'Samsung', model: 'Galaxy A15', prices: { ecran: 114 } },
+  { brand: 'Samsung', model: 'Galaxy A14', prices: { ecran: 109 } },
+  { brand: 'Samsung', model: 'Galaxy A15', prices: { ecran: 109 } },
   { brand: 'Samsung', model: 'Galaxy A16', prices: { ecran: 109 } },
   { brand: 'Samsung', model: 'Galaxy A54', prices: { ecran: 144 } },
-  { brand: 'Samsung', model: 'Galaxy S22', prices: { ecran: 214 } },
-  { brand: 'Samsung', model: '', prices: { batterie: 79, 'vitre-arriere': 45, oxydation: 89, 'micro-soudure': 130 } },
+  { brand: 'Samsung', model: '', prices: { batterie: 79, charge: 69, 'vitre-arriere': 69, oxydation: 89, 'micro-soudure': 130 } },
 ];
 
 /** Gamme de téléphones de la marque : « iPhone 13 », et « 13 » sous le titre « Apple iPhone ». */
