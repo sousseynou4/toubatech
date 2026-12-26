@@ -1,5 +1,8 @@
 import { DEFAULT_ZONES } from './deplacement';
 
+/** Fiche Google Business Profile. Suivie de « /review », l'adresse ouvre la fenêtre « Rédiger un avis ». */
+export const GOOGLE_PROFILE = 'https://g.page/r/CdNcgAeW1Rn7EBM';
+
 /**
  * Identité du site et de l'entreprise : source unique pour les URL canoniques,
  * le sitemap, robots.txt et les données structurées (JSON-LD).
@@ -27,8 +30,7 @@ export const BUSINESS = {
   },
   // shortcut: communes de départ, pour Google ; la liste à jour est dans les données de /reparation-a-domicile.
   areaServed: [...DEFAULT_ZONES.flatMap((zone) => zone.towns), 'Morbihan'],
-  // Fiche Google Business Profile
-  sameAs: ['https://g.page/r/CdNcgAeW1Rn7EBM'],
+  sameAs: [GOOGLE_PROFILE],
 } as const;
 
 /** Informations légales (mentions légales, CGV, politique de confidentialité). */
@@ -62,7 +64,7 @@ export const LEGAL: {
   vat: 'TVA non applicable, article 293 B du Code général des impôts',
   host: { name: 'Vercel Inc.', address: '340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis', website: 'https://vercel.com' },
   mediator: null,
-  lastUpdated: '25 décembre 2026',
+  lastUpdated: '26 décembre 2026',
 };
 
 export const FULL_ADDRESS = `${BUSINESS.address.streetAddress}, ${BUSINESS.address.postalCode} ${BUSINESS.address.addressLocality}`;

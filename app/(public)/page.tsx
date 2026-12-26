@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Wrench, Recycle, Cpu, MapPin, Clock, Phone, ShieldCheck } from 'lucide-react';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { Button, buttonClass } from '@/components/ui/Button';
+import { GoogleRating } from '@/components/home/GoogleRating';
 import { HeroDevice } from '@/components/home/HeroDevice';
 import { TravelGrid } from '@/components/home/TravelGrid';
 import { HOME_DELAY, travelFacts } from '@/lib/deplacement';
@@ -62,6 +63,7 @@ async function Hero() {
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-500">
               Écran, batterie, charge : le technicien vient avec la pièce. Déplacement dès&nbsp;{from}, garantie 12&nbsp;mois.
             </p>
+            <GoogleRating className="mt-4" />
 
             <ul className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
               {prices.map((item) => (

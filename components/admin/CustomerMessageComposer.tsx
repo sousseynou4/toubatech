@@ -6,7 +6,7 @@ import { Send, Loader2, AlertCircle, Check } from 'lucide-react';
 import { HOME_DELAY } from '@/lib/deplacement';
 import { formatEuros } from '@/lib/invoice';
 import { STATUS_LABELS, STATUS_ORDER, type DiagnosticStatus } from '@/lib/labels';
-import { BUSINESS } from '@/lib/site';
+import { BUSINESS, GOOGLE_PROFILE } from '@/lib/site';
 
 interface Template {
   label: string;
@@ -77,6 +77,13 @@ function templates(data: TemplateData): Template[] {
       status: 'ready',
       subject: `Votre ${device} est prêt · ${reference}`,
       body: `Votre ${device} est réparé et a passé nos tests de fonctionnement. ${parcel ? 'Dès votre paiement reçu, nous vous le renvoyons par Mondial Relay, avec le numéro de suivi.' : `Vous pouvez venir le récupérer à l'atelier ; pensez à votre référence ${reference}.`}\n\nÀ très vite,\nL'équipe TOUBA TECH`,
+    },
+    {
+      // Google interdit d'offrir quelque chose contre un avis, ou de n'en demander qu'aux clients contents.
+      label: 'Demander un avis',
+      status: 'completed',
+      subject: `Votre avis sur la réparation · ${reference}`,
+      body: `Merci de nous avoir confié votre ${device}.\n\nPouvez-vous dire sur Google comment la réparation s'est passée ? Une phrase suffit, avec un compte Google :\n${GOOGLE_PROFILE}/review\n\nDites ce que vous en pensez vraiment, en bien ou en mal : cela aide les habitants du coin à choisir.\n\nVotre réparation est garantie 12 mois. Au moindre souci, répondez à ce message.\n\nMerci,\nL'équipe TOUBA TECH`,
     },
   ];
   if (aiDraft) list.unshift({ label: '✦ Proposition IA', status: 'quoted', subject: `Votre devis · ${reference}`, body: aiDraft });

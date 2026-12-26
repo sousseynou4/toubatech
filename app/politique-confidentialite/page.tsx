@@ -57,6 +57,10 @@ export default function PolitiqueConfidentialitePage() {
           <em>mesures précontractuelles et exécution du contrat</em>.
         </li>
         <li>Traiter et livrer vos commandes, assurer le service après-vente et les garanties — <em>exécution du contrat</em>.</li>
+        <li>
+          Vous demander votre avis une fois la réparation terminée — <em>intérêt légitime</em>. Vous pouvez refuser en
+          répondant au message.
+        </li>
         <li>Conserver les factures et pièces comptables — <em>obligation légale</em>.</li>
         <li>Assurer la sécurité du site et prévenir les abus — <em>intérêt légitime</em>.</li>
         <li>Savoir quelles publicités et quels sites nous amènent des demandes — <em>intérêt légitime</em>.</li>

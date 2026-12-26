@@ -4,12 +4,15 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { DiagnosticTable } from '@/components/admin/DiagnosticTable';
 import { MonthCard } from '@/components/admin/crm/MonthCard';
 import { ReadError } from '@/components/admin/crm/ReadError';
+import { ReviewsForm } from '@/components/admin/crm/ReviewsForm';
 import { TodoCard } from '@/components/admin/crm/TodoCard';
+import { ratingText, readReviews, type GoogleReviews } from '@/lib/avis';
 import { monthName } from '@/lib/comptes';
-import { averageRepair, isWon, leftCents, monthForecast, todoList, type CrmRequest } from '@/lib/crm';
+import { averageRepair, daysSince, isWon, leftCents, monthForecast, todoList, type CrmRequest } from '@/lib/crm';
 import { readCrm } from '@/lib/crm-data';
-import { todayParis } from '@/lib/invoice';
+import { formatDateFr, todayParis } from '@/lib/invoice';
 import { originLabel } from '@/lib/origin';
+import { GOOGLE_PROFILE } from '@/lib/site';
 
 const LISTED = 200;
 
@@ -48,8 +51,8 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Sur téléphone : le mois, ce qu'il y a à faire, puis l'origine des clients. */}
-        <div className="grid items-start gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+        {/* Sur téléphone : le mois, ce qu'il y a à faire, les avis, puis l'origine des clients. */}
+        <div className="grid items-start gap-6 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]">
           <div className="lg:col-span-2">
             <MonthCard
               forecast={monthForecast(crm, today)}
@@ -57,9 +60,10 @@ export default async function AdminDashboardPage() {
               month={monthName(today.slice(0, 7))}
             />
           </div>
-          <div className="lg:row-span-2">
+          <div className="lg:row-span-3">
             <TodoCard todos={todoList(crm, today)} />
           </div>
+          <ReviewsCard reviews={await readReviews()} />
           {origins.length > 0 && (
             <section aria-labelledby="origins-title" className="rounded-2xl border border-ink/10 bg-bone px-5 pb-2 pt-5 md:px-7 lg:col-span-2">
               <table className="w-full text-sm text-ink">
@@ -102,5 +106,38 @@ export default async function AdminDashboardPage() {
         </section>
       </div>
     </>
+  );
+}
+
+function ReviewsCard({ reviews }: { reviews: GoogleReviews }) {
+  const rating = ratingText(reviews.rating);
+  return (
+    <details id="avis" className="group rounded-2xl border border-ink/10 bg-bone lg:col-span-2">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 md:px-7 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-[15px] font-medium tracking-tight text-ink">Avis Google</span>
+          <span className="block text-sm text-ink-500">
+            {rating} sur 5, {reviews.count} avis, notés le {formatDateFr(reviews.checkedOn)}
+          </span>
+          {daysSince(reviews.checkedOn) > 30 && <span className="block text-sm font-medium text-amber-700">À revérifier sur Google</span>}
+        </span>
+        <span className="text-xs text-ink-500 underline underline-offset-4">
+          <span className="group-open:hidden">Modifier</span>
+          <span className="hidden group-open:inline">Fermer</span>
+        </span>
+      </summary>
+      <div className="space-y-3 border-t border-ink/8 px-5 py-4 md:px-7">
+        <p className="text-sm text-ink-500">
+          Votre site montre cette note. Regardez{' '}
+          <a href={GOOGLE_PROFILE} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">votre fiche Google</a>{' '}
+          une fois par mois et recopiez-la ici, même si elle a baissé.
+        </p>
+        <ReviewsForm key={JSON.stringify(reviews)} rating={rating} count={reviews.count} />
+        <p className="text-sm text-ink-500">
+          Pour avoir plus d&apos;avis : après chaque réparation, ouvrez la demande, puis « Message au client » et « Demander un avis ».
+          Demandez à tous vos clients, sans rien offrir en échange : Google l&apos;exige.
+        </p>
+      </div>
+    </details>
   );
 }

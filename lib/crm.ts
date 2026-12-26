@@ -114,7 +114,7 @@ export type CrmInvoice = Pick<
 > & { invoice_payments: InvoicePayment[] };
 
 const DAY = 86_400_000;
-const daysSince = (iso: string, now: number) => Math.floor((now - Date.parse(iso)) / DAY);
+export const daysSince = (iso: string, now = Date.now()) => Math.floor((now - Date.parse(iso)) / DAY);
 
 const WAITING: DiagnosticStatus[] = ['received', 'analyzing', 'quoted'];
 /** Pièce déjà achetée : elle est dans vos dépenses, on ne la compte pas deux fois. */

@@ -76,7 +76,12 @@ export default function CustomerMessageEmail({
             <Text style={{ fontSize: '22px', fontWeight: 500, color: C.ink, margin: '20px 0 0 0', letterSpacing: '-0.02em' }}>
               Bonjour {fullName.split(' ')[0]},
             </Text>
-            <Text style={{ fontSize: '15px', color: C.ink, lineHeight: 1.65, margin: '12px 0 0 0', whiteSpace: 'pre-line' }}>{body}</Text>
+            <Text style={{ fontSize: '15px', color: C.ink, lineHeight: 1.65, margin: '12px 0 0 0', whiteSpace: 'pre-line' }}>
+              {/* Certaines messageries ne rendent pas une adresse cliquable d'elles-mêmes. */}
+              {body.split(/(https:\/\/\S*[^\s.,;:!?)»])/).map((part, i) =>
+                i % 2 ? <Link key={i} href={part} style={{ color: C.ink, textDecoration: 'underline', wordBreak: 'break-all' }}>{part.replace('https://', '')}</Link> : part
+              )}
+            </Text>
 
             {/* Avancement */}
             {current >= 0 && (

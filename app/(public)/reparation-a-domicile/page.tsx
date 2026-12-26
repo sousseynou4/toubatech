@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, Phone } from 'lucide-react';
 import { HomeBooking } from '@/components/diagnostic/HomeBooking';
+import { GoogleRating } from '@/components/home/GoogleRating';
 import { TravelGrid } from '@/components/home/TravelGrid';
 import { Section } from '@/components/ui/Section';
 import { HOME_DELAY, travelFacts } from '@/lib/deplacement';
@@ -120,6 +121,7 @@ export default async function HomeRepairPage() {
             <HomeBooking prices={await readPrices()} zones={zones} />
           </div>
           <div>
+            <GoogleRating className="mb-3" />
             <a href={`tel:${BUSINESS.telephone}`} className="inline-flex min-h-11 items-center gap-2.5 text-[17px] font-medium text-ink underline underline-offset-4">
               <Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" /> Plus rapide : {BUSINESS.telephoneDisplay}
             </a>

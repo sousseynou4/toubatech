@@ -80,16 +80,22 @@ export async function readPrices(): Promise<ModelPrices[]> {
   return rows?.length ? rows.map(({ brand, model, prices }) => ({ brand, model, prices })) : DEFAULT_PRICES;
 }
 
-/** Frais réglés dans Admin › Tarifs, lus directement ; la grille de départ si rien n'a été enregistré. Lève une erreur si la lecture échoue. */
-export async function readZoneRow(cached = false): Promise<TravelZone[]> {
-  const { data, error } = await getServerSupabase(cached).from('site_settings').select('value').eq('key', ZONES_KEY).maybeSingle();
+/** Une ligne de la table site_settings, lue directement ; null si rien n'a été enregistré. Lève une erreur si la lecture échoue. */
+async function readSetting(key: string, cached = false) {
+  const { data, error } = await getServerSupabase(cached).from('site_settings').select('value').eq('key', key).maybeSingle();
   if (error) throw error;
-  return data?.value ?? DEFAULT_ZONES;
+  return data?.value ?? null;
 }
 
-const cachedZones = unstable_cache(() => readZoneRow(true), [ZONES_KEY, build], { tags: [PRICES_TAG], revalidate: 900 });
+const cachedSetting = unstable_cache((key: string) => readSetting(key, true), ['site_settings', build], { tags: [PRICES_TAG], revalidate: 900 });
 
-/** Frais de déplacement montrés aux clients et notés sur leur demande. Mêmes règles que readPrices. */
-export async function readZones(): Promise<TravelZone[]> {
-  return (await cachedZones().catch((error) => console.error('[tarifs] zones read failed:', error))) || DEFAULT_ZONES;
+/** Réglage montré aux clients ; `start` si rien n'a été enregistré. Mêmes règles que readPrices. */
+export async function siteSetting<T>(key: string, start: T): Promise<T> {
+  return (await cachedSetting(key).catch((error) => console.error(`[${key}] read failed:`, error))) || start;
 }
+
+/** Frais réglés dans Admin › Tarifs, lus directement ; la grille de départ si rien n'a été enregistré. Lève une erreur si la lecture échoue. */
+export const readZoneRow = async (): Promise<TravelZone[]> => (await readSetting(ZONES_KEY)) ?? DEFAULT_ZONES;
+
+/** Frais de déplacement montrés aux clients et notés sur leur demande. */
+export const readZones = () => siteSetting(ZONES_KEY, DEFAULT_ZONES);
